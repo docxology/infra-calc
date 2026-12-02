@@ -11,11 +11,13 @@ uv run --locked python run.py
 The driver generates PNGs and JSON in `visualizations/`, writes the browser
 precomputations in `js/precalculated/results.js`, and ensures
 `index.html` loads them. It serves the checkout on the first available
-loopback port starting at 8000. Open the printed HTTP URL in a browser.
+loopback port starting at 8000 and opens the dashboard in your browser.
+If the browser does not open, use the printed HTTP URL.
 
-Use `--gpu N` to select one of the bundled scenarios. The entry point lists
-the available models. It selects the first row by default and when the
-requested number is outside the available range.
+Use `--gpu N` to select one of the bundled scenarios. The driver lists
+the available models when it starts. Use `uv run --locked python run.py --help`
+to inspect the options without generating files. The driver selects the first
+row by default and when the requested number is outside the available range.
 
 For an offline generation run on the bundled H100 scenario, use the
 noninteractive Matplotlib backend and generate the inputs without the server.
@@ -29,8 +31,9 @@ Serve the checked-in dashboard without regenerating its charts by running
 repository root. Browse to `http://127.0.0.1:8000/`. JavaScript modules load over
 HTTP, and the dashboard loads Chart.js from its declared CDN URL.
 
-Use the form for an interactive estimate. Edit `DEFAULT_PARAMS` for a new
-default generation scenario. Generated chart and precomputation files live
-alongside the app, so use a disposable checkout for a manuscript build.
+Use the form for an interactive estimate. Edit `DEFAULT_PARAMS` in
+[run.py](../run.py) to change the generator defaults. Generated chart and
+precomputation files live alongside the app, so use a disposable checkout
+for a manuscript build.
 
 [Documentation index](README.md)
