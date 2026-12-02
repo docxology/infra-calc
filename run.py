@@ -760,160 +760,159 @@ def create_visualizations(params, selected_gpu_model=None):
         plt.savefig(vis_dir / f'heatmap_{y_param}_vs_{x_param}.png', dpi=150, bbox_inches='tight')
         plt.close()
         
-        # 5. Create GPU Model Comparison Charts
-        
-        # Chart 1: GPU Memory vs Max Concurrent Threads
-        plt.figure(figsize=(12, 8))
-        
-        # Define color map for different GPUs
-        gpu_colors = {
-            "NVIDIA RTX 5090": "#76b900",  # NVIDIA green
-            "NVIDIA RTX 5080": "#76b900",
-            "NVIDIA H100": "#1E90FF",      # Blue
-            "NVIDIA H200 (SXM)": "#9370DB", # Purple
-            "NVIDIA GB200 (Blackwell)": "#FF8C00"  # Orange
-        }
-        
-        # Create a bar chart showing max threads for each GPU model at the current LLM size
-        gpu_names = [model["name"] for model in GPU_MODELS]
-        gpu_memory = [model["memory_gb"] for model in GPU_MODELS]
-        
-        # Calculate max threads for each GPU with current model size
-        max_threads_per_gpu = [calculate_max_concurrent_threads(mem, params["vram_required"]) for mem in gpu_memory]
-        
-        # Create paired bars for memory and max threads
-        x = np.arange(len(GPU_MODELS))
-        width = 0.35
-        
-        fig, ax1 = plt.subplots(figsize=(12, 8))
-        
-        # Primary axis for memory
-        bars1 = ax1.bar(x - width/2, gpu_memory, width, label='GPU Memory (GB)', color='#3498db')
-        ax1.set_ylabel('Memory (GB)', fontweight='bold', color='#3498db')
-        ax1.tick_params(axis='y', labelcolor='#3498db')
-        
-        # Secondary axis for max threads
-        ax2 = ax1.twinx()
-        bars2 = ax2.bar(x + width/2, max_threads_per_gpu, width, label='Max Concurrent Threads', color='#e74c3c')
-        ax2.set_ylabel('Max Concurrent Threads', fontweight='bold', color='#e74c3c')
-        ax2.tick_params(axis='y', labelcolor='#e74c3c')
-        
-        # Set x-axis labels and title
-        ax1.set_xticks(x)
-        ax1.set_xticklabels(gpu_names, rotation=45, ha='right')
-        plt.title(f'GPU Memory and Max Concurrent Threads (LLM Size: {params["llm_size"]}B parameters)', fontweight='bold')
-        
-        # Add a note about VRAM requirements
-        vram_required = params["vram_required"]
-        plt.figtext(0.5, 0.01, f'Model VRAM Requirement: ~{vram_required}GB per instance', 
-                   ha='center', fontsize=12, style='italic')
-        
-        # Add value labels on top of bars
-        for i, v in enumerate(gpu_memory):
-            ax1.text(i - width/2, v + 5, f"{v}GB", ha='center', fontsize=9, fontweight='bold')
-        
-        for i, v in enumerate(max_threads_per_gpu):
-            ax2.text(i + width/2, v + 0.1, str(v), ha='center', fontsize=9, fontweight='bold')
-        
-        # Add legends
-        ax1.legend(loc='upper left')
-        ax2.legend(loc='upper right')
-        
-        plt.tight_layout(pad=3)
-        plt.savefig(vis_dir / 'gpu_memory_threads.png', dpi=150, bbox_inches='tight')
-        plt.close()
-        
-        # Chart 2: Max Threads vs LLM Size
-        plt.figure(figsize=(14, 8))
-        
-        # For each GPU model
-        for model_name, threads in gpu_thread_data["max_threads_by_model"].items():
-            color = gpu_colors.get(model_name, '#333333')
-            plt.plot(gpu_thread_data["llm_sizes"], threads, label=model_name, 
-                    marker='o', linewidth=2, markersize=8, color=color)
-        
-        # Add vertical line at current LLM size
-        plt.axvline(x=params["llm_size"], color='red', linestyle='--', 
-                    linewidth=2, label=f'Current LLM Size ({params["llm_size"]}B)')
-        
-        # Highlight the current model size
-        y_min, y_max = plt.ylim()
-        plt.fill_betweenx([0, y_max], params["llm_size"]-2, params["llm_size"]+2, 
-                          color='red', alpha=0.1)
-        
-        plt.grid(True, linestyle='--', alpha=0.7)
-        plt.title('Maximum Concurrent Threads by LLM Size and GPU Model', fontweight='bold')
-        plt.xlabel('LLM Size (Billions of Parameters)')
-        plt.ylabel('Maximum Concurrent Threads')
-        
-        # Add annotations showing the VRAM requirement estimate
-        for size in llm_sizes[::2]:  # Add annotations for every other size to avoid clutter
-            vram_req = gpu_thread_data["vram_requirements"][size]
-            plt.annotate(f'~{vram_req}GB', 
-                        xy=(size, 0.5), 
-                        xytext=(0, -20), 
-                        textcoords='offset points',
-                        ha='center',
-                        fontsize=9,
-                        bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="gray", alpha=0.8))
-        
-        # Enhanced legend with shadow
-        legend = plt.legend(loc='upper right', framealpha=0.9, shadow=True)
-        frame = legend.get_frame()
-        frame.set_facecolor('white')
-        frame.set_edgecolor('gray')
-        
-        plt.tight_layout()
-        plt.savefig(vis_dir / 'llm_size_threads.png', dpi=150, bbox_inches='tight')
-        plt.close()
-        
-        # Chart 3: GPU Cost vs Performance (Cost efficiency)
-        plt.figure(figsize=(12, 8))
-        
-        # Calculate cost per thread - a measure of cost efficiency
-        gpu_costs = [model["cost"] for model in GPU_MODELS]
-        cost_per_thread = []
-        
-        for i, model in enumerate(GPU_MODELS):
-            threads = max_threads_per_gpu[i]
-            cost = model["cost"]
-            # Avoid division by zero
-            if threads > 0:
-                cost_per_thread.append(cost / threads)
-            else:
-                cost_per_thread.append(float('inf'))
-        
-        # Create a horizontal bar chart
-        y_pos = np.arange(len(GPU_MODELS))
-        
-        # Create bars with color gradient based on efficiency
-        norm = plt.Normalize(min(cost_per_thread), max(cost_per_thread))
-        colors = plt.cm.viridis_r(norm(cost_per_thread))
-        
-        bars = plt.barh(y_pos, cost_per_thread, color=colors)
-        
-        plt.yticks(y_pos, gpu_names)
-        plt.xlabel('Cost per Concurrent Thread ($)')
-        plt.title('GPU Cost Efficiency (Lower is Better)', fontweight='bold')
-        
-        # Add value labels
-        for i, v in enumerate(cost_per_thread):
-            if v == float('inf'):
-                label = "∞"
-            else:
-                label = f"${v:,.0f}"
-            plt.text(v + 1000, i, label, va='center', fontweight='bold')
-            
-            # Add thread count and total cost as additional info
-            threads = max_threads_per_gpu[i]
-            cost = gpu_costs[i]
-            plt.text(v/2, i, f"{threads} threads | ${cost:,.0f}", 
-                    va='center', ha='center', color='white', fontweight='bold')
-        
-        plt.tight_layout()
-        plt.savefig(vis_dir / 'gpu_cost_efficiency.png', dpi=150, bbox_inches='tight')
-        plt.close()
-    
+    # 5. Create GPU Model Comparison Charts
+
+    # Chart 1: GPU Memory vs Max Concurrent Threads
+
+    # Define color map for different GPUs
+    gpu_colors = {
+        "NVIDIA RTX 5090": "#76b900",  # NVIDIA green
+        "NVIDIA RTX 5080": "#76b900",
+        "NVIDIA H100": "#1E90FF",      # Blue
+        "NVIDIA H200 (SXM)": "#9370DB", # Purple
+        "NVIDIA GB200 (Blackwell)": "#FF8C00"  # Orange
+    }
+
+    # Create a bar chart showing max threads for each GPU model at the current LLM size
+    gpu_names = [model["name"] for model in GPU_MODELS]
+    gpu_memory = [model["memory_gb"] for model in GPU_MODELS]
+
+    # Calculate max threads for each GPU with current model size
+    max_threads_per_gpu = [calculate_max_concurrent_threads(mem, params["vram_required"]) for mem in gpu_memory]
+
+    # Create paired bars for memory and max threads
+    x = np.arange(len(GPU_MODELS))
+    width = 0.35
+
+    fig, ax1 = plt.subplots(figsize=(12, 8))
+
+    # Primary axis for memory
+    bars1 = ax1.bar(x - width/2, gpu_memory, width, label='GPU Memory (GB)', color='#3498db')
+    ax1.set_ylabel('Memory (GB)', fontweight='bold', color='#3498db')
+    ax1.tick_params(axis='y', labelcolor='#3498db')
+
+    # Secondary axis for max threads
+    ax2 = ax1.twinx()
+    bars2 = ax2.bar(x + width/2, max_threads_per_gpu, width, label='Max Concurrent Threads', color='#e74c3c')
+    ax2.set_ylabel('Max Concurrent Threads', fontweight='bold', color='#e74c3c')
+    ax2.tick_params(axis='y', labelcolor='#e74c3c')
+
+    # Set x-axis labels and title
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(gpu_names, rotation=45, ha='right')
+    plt.title(f'GPU Memory and Max Concurrent Threads (LLM Size: {params["llm_size"]}B parameters)', fontweight='bold')
+
+    # Add a note about VRAM requirements
+    vram_required = params["vram_required"]
+    plt.figtext(0.5, 0.01, f'Model VRAM Requirement: ~{vram_required}GB per instance',
+               ha='center', fontsize=12, style='italic')
+
+    # Add value labels on top of bars
+    for i, v in enumerate(gpu_memory):
+        ax1.text(i - width/2, v + 5, f"{v}GB", ha='center', fontsize=9, fontweight='bold')
+
+    for i, v in enumerate(max_threads_per_gpu):
+        ax2.text(i + width/2, v + 0.1, str(v), ha='center', fontsize=9, fontweight='bold')
+
+    # Add legends
+    ax1.legend(loc='upper left')
+    ax2.legend(loc='upper right')
+
+    plt.tight_layout(pad=3)
+    plt.savefig(vis_dir / 'gpu_memory_threads.png', dpi=150, bbox_inches='tight')
+    plt.close()
+
+    # Chart 2: Max Threads vs LLM Size
+    plt.figure(figsize=(14, 8))
+
+    # For each GPU model
+    for model_name, threads in gpu_thread_data["max_threads_by_model"].items():
+        color = gpu_colors.get(model_name, '#333333')
+        plt.plot(gpu_thread_data["llm_sizes"], threads, label=model_name,
+                marker='o', linewidth=2, markersize=8, color=color)
+
+    # Add vertical line at current LLM size
+    plt.axvline(x=params["llm_size"], color='red', linestyle='--',
+                linewidth=2, label=f'Current LLM Size ({params["llm_size"]}B)')
+
+    # Highlight the current model size
+    y_min, y_max = plt.ylim()
+    plt.fill_betweenx([0, y_max], params["llm_size"]-2, params["llm_size"]+2,
+                      color='red', alpha=0.1)
+
+    plt.grid(True, linestyle='--', alpha=0.7)
+    plt.title('Maximum Concurrent Threads by LLM Size and GPU Model', fontweight='bold')
+    plt.xlabel('LLM Size (Billions of Parameters)')
+    plt.ylabel('Maximum Concurrent Threads')
+
+    # Add annotations showing the VRAM requirement estimate
+    for size in llm_sizes[::2]:  # Add annotations for every other size to avoid clutter
+        vram_req = gpu_thread_data["vram_requirements"][size]
+        plt.annotate(f'~{vram_req}GB',
+                    xy=(size, 0.5),
+                    xytext=(0, -20),
+                    textcoords='offset points',
+                    ha='center',
+                    fontsize=9,
+                    bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="gray", alpha=0.8))
+
+    # Enhanced legend with shadow
+    legend = plt.legend(loc='upper right', framealpha=0.9, shadow=True)
+    frame = legend.get_frame()
+    frame.set_facecolor('white')
+    frame.set_edgecolor('gray')
+
+    plt.tight_layout()
+    plt.savefig(vis_dir / 'llm_size_threads.png', dpi=150, bbox_inches='tight')
+    plt.close()
+
+    # Chart 3: GPU Cost vs Performance (Cost efficiency)
+    plt.figure(figsize=(12, 8))
+
+    # Calculate cost per thread - a measure of cost efficiency
+    gpu_costs = [model["cost"] for model in GPU_MODELS]
+    cost_per_thread = []
+
+    for i, model in enumerate(GPU_MODELS):
+        threads = max_threads_per_gpu[i]
+        cost = model["cost"]
+        # Avoid division by zero
+        if threads > 0:
+            cost_per_thread.append(cost / threads)
+        else:
+            cost_per_thread.append(float('inf'))
+
+    # Create a horizontal bar chart
+    y_pos = np.arange(len(GPU_MODELS))
+
+    # Create bars with color gradient based on efficiency
+    norm = plt.Normalize(min(cost_per_thread), max(cost_per_thread))
+    colors = plt.cm.viridis_r(norm(cost_per_thread))
+
+    bars = plt.barh(y_pos, cost_per_thread, color=colors)
+
+    plt.yticks(y_pos, gpu_names)
+    plt.xlabel('Cost per Concurrent Thread ($)')
+    plt.title('GPU Cost Efficiency (Lower is Better)', fontweight='bold')
+
+    # Add value labels
+    for i, v in enumerate(cost_per_thread):
+        if v == float('inf'):
+            label = "∞"
+        else:
+            label = f"${v:,.0f}"
+        plt.text(v + 1000, i, label, va='center', fontweight='bold')
+
+        # Add thread count and total cost as additional info
+        threads = max_threads_per_gpu[i]
+        cost = gpu_costs[i]
+        plt.text(v/2, i, f"{threads} threads | ${cost:,.0f}",
+                va='center', ha='center', color='white', fontweight='bold')
+
+    plt.tight_layout()
+    plt.savefig(vis_dir / 'gpu_cost_efficiency.png', dpi=150, bbox_inches='tight')
+    plt.close()
+
     # Create a JSON dump of all the calculated values
     results = {
         "monthly_revenue": monthly_revenue,
