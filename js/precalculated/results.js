@@ -14,7 +14,7 @@ const preCalculatedResults = {
   "profitability": {
     "monthly_profit": -1206.2444444444445,
     "profit_margin": -69.80581275720165,
-    "break_even_time_months": Infinity,
+    "break_even_time_months": null,
     "roi": -42.78305418719212
   },
   "price_frontier": {
@@ -71,30 +71,30 @@ const preCalculatedResults = {
       0.017355581275720164
     ],
     "break_even_times": [
-      Infinity,
-      Infinity,
-      Infinity,
-      Infinity,
-      Infinity,
-      Infinity,
-      Infinity,
-      Infinity,
-      Infinity,
-      Infinity,
-      Infinity,
-      Infinity,
-      Infinity,
-      Infinity,
-      Infinity,
-      Infinity,
-      Infinity,
-      Infinity,
-      Infinity,
-      Infinity,
-      Infinity,
-      Infinity,
-      Infinity,
-      Infinity
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
     ]
   },
   "profit_over_time": {
@@ -449,8 +449,9 @@ function loadPreCalculatedResults() {
     
     // Break-even analysis
     const breakEvenTime = preCalculatedResults.profitability.break_even_time_months;
-    document.getElementById('breakeven-time').textContent = breakEvenTime === Infinity ? 'Never' : 
-        Math.floor(breakEvenTime) + ' months';
+    document.getElementById('breakeven-time').textContent = Number.isFinite(breakEvenTime)
+        ? Math.floor(breakEvenTime) + ' months'
+        : 'Never';
     animateCounter('lifetime-roi', 0, preCalculatedResults.profitability.roi);
     
     // Set form values to match the calculation parameters
@@ -532,11 +533,11 @@ function loadPreCalculatedResults() {
                 <div class="gpu-constraint-info">
                     <div class="constraint-item">
                         <span class="constraint-label">Model VRAM Requirement:</span>
-                        <span class="constraint-value">${self.params.vram_required} GB</span>
+                        <span class="constraint-value">40 GB</span>
                     </div>
                     <div class="constraint-item">
                         <span class="constraint-label">Desired Threads:</span>
-                        <span class="constraint-value">${self.params.concurrent_threads}</span>
+                        <span class="constraint-value">4</span>
                     </div>
                     <div class="constraint-item">
                         <span class="constraint-label">Hardware Constrained Threads:</span>
