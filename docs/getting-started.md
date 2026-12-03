@@ -38,4 +38,15 @@ Use the form for an interactive estimate. Edit `DEFAULT_PARAMS` in
 precomputation files live alongside the app, so use a disposable checkout
 for a manuscript build.
 
+## Run the report tests
+
+Run the serialization tests from the repository root after the locked setup.
+
+```sh
+uv run --locked python -m unittest discover -s tests -v
+```
+
+The tests check numeric payback values, `null` for unavailable payback, and
+rejection of unexpected non-finite values.
+
 [Documentation index](README.md)

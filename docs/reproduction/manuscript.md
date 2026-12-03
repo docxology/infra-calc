@@ -4,7 +4,9 @@ Use a standalone checkout, uv, Pandoc and XeLaTeX. The upstream run guide
 lists the shared renderer's LaTeX dependencies. [Template run guide](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/RUN_GUIDE.md)
 
 Create a detached render worktree so the chart generator writes only to the
-render copy. Run these commands from the original Infra-Calc checkout.
+render copy. The worked scenario uses the bundled H100 assumptions selected
+by `--gpu 3`. The generator runs on CPU. Run these commands from the original
+Infra-Calc checkout.
 
 ```sh
 infra_source="$(pwd -P)"
@@ -30,8 +32,8 @@ uv run --no-sync python scripts/pipeline/stage_04_validate.py --project working/
 Open `projects/working/infra-calc/output/pdf/infra-calc_combined.pdf` and
 `projects/working/infra-calc/output/web/index.html` inside the Template
 checkout. Verify the heatmap, worked scenario and resolved references.
-Validation and rendered provenance are recorded in the render worktree's
-`output/reports/`. The scenario inputs and results are in
-`output/data/h100-scenario.json`.
+The render worktree records the checks in `output/reports/validation_report.json`
+and binds the render inputs and outputs in `output/reports/rendered_provenance.json`.
+The scenario inputs and results are in `output/data/h100-scenario.json`.
 
 [Manuscript source](../manuscript/README.md) · [Documentation index](../README.md)
