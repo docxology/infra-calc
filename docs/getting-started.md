@@ -14,10 +14,12 @@ precomputations in `js/precalculated/results.js`, and ensures
 loopback port starting at 8000 and opens the dashboard in your browser.
 If the browser does not open, use the printed HTTP URL.
 
-Use `--gpu N` to select one of the bundled scenarios. The driver lists
-the available models when it starts. Use `uv run --locked python run.py --help`
-to inspect the options without generating files. The driver selects the first
-row by default and when the requested number is outside the available range.
+Use `--gpu N` to select one of the bundled scenarios. The generator runs on a
+CPU using the chosen row's purchase price, VRAM and power assumptions. The
+driver lists the available models when it starts. Use
+`uv run --locked python run.py --help` to inspect the options without generating
+files. The driver selects the first row by default and when the requested
+number is outside the available range.
 
 For an offline generation run on the bundled H100 scenario, use the
 noninteractive Matplotlib backend and generate the inputs without the server.
