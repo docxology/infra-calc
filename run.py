@@ -925,10 +925,31 @@ def create_visualizations(params, selected_gpu_model=None):
         "constrained_threads": constrained_threads
     }
     
-    with open(vis_dir / 'results.json', 'w') as f:
-        json.dump(results, f, indent=2)
+    (vis_dir / 'results.json').write_text(serialize_results(results), encoding='utf-8')
     
     return results
+
+def serialize_results(results):
+    """Encode finite payback times as numbers and unavailable times as JSON null."""
+    profitability = results["profitability"]
+    price_frontier = results["price_frontier"]
+    no_payback = float("inf")
+    break_even = profitability["break_even_time_months"]
+    report = {
+        **results,
+        "profitability": {
+            **profitability,
+            "break_even_time_months": None if break_even == no_payback else break_even,
+        },
+        "price_frontier": {
+            **price_frontier,
+            "break_even_times": [
+                None if months == no_payback else months
+                for months in price_frontier["break_even_times"]
+            ],
+        },
+    }
+    return json.dumps(report, indent=2, allow_nan=False)
 
 def format_breakeven_time(months):
     """Format break-even time in a human-readable format"""
@@ -972,7 +993,7 @@ class ResultHTMLGenerator:
         """
         js_code = f"""
 // Pre-calculated results from Python
-const preCalculatedResults = {json.dumps(self.results, indent=2)};
+const preCalculatedResults = {serialize_results(self.results)};
 
 // Function to update UI with pre-calculated results
 function loadPreCalculatedResults() {{
@@ -989,8 +1010,9 @@ function loadPreCalculatedResults() {{
     
     // Break-even analysis
     const breakEvenTime = preCalculatedResults.profitability.break_even_time_months;
-    document.getElementById('breakeven-time').textContent = breakEvenTime === Infinity ? 'Never' : 
-        Math.floor(breakEvenTime) + ' months';
+    document.getElementById('breakeven-time').textContent = Number.isFinite(breakEvenTime)
+        ? Math.floor(breakEvenTime) + ' months'
+        : 'Never';
     animateCounter('lifetime-roi', 0, preCalculatedResults.profitability.roi);
     
     // Set form values to match the calculation parameters
@@ -1072,11 +1094,11 @@ function loadPreCalculatedResults() {{
                 <div class="gpu-constraint-info">
                     <div class="constraint-item">
                         <span class="constraint-label">Model VRAM Requirement:</span>
-                        <span class="constraint-value">${{self.params.vram_required}} GB</span>
+                        <span class="constraint-value">{self.params["vram_required"]} GB</span>
                     </div>
                     <div class="constraint-item">
                         <span class="constraint-label">Desired Threads:</span>
-                        <span class="constraint-value">${{self.params.concurrent_threads}}</span>
+                        <span class="constraint-value">{self.params["concurrent_threads"]}</span>
                     </div>
                     <div class="constraint-item">
                         <span class="constraint-label">Hardware Constrained Threads:</span>

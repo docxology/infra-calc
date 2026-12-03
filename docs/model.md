@@ -26,7 +26,10 @@ bundled modeling assumptions.
 The reported monthly result includes depreciation. The cumulative plot also
 places purchases on its timeline. Use the [development backlog](development/backlog.md)
 for the open work on separating capital cash flows from the monthly model.
-The result file represents a scenario without finite payback with `Infinity`.
+Generated reports use numbers for finite payback periods in months and `null`
+when no finite payback exists. This applies to
+`profitability.break_even_time_months` and each entry in
+`price_frontier.break_even_times`.
 The heatmap sweep uses generic default costs and varies the plotted inputs directly.
 The dashboard models billed minutes rather than measured token throughput.
 Idle power, workload latency, model loading and system-specific memory
