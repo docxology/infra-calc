@@ -194,14 +194,8 @@ def generate_price_frontier_data(params, costs, gpu_model=None):
     min_prices = []
     break_even_times = []
     
-    # Use GPU model data if provided
-    if gpu_model:
-        total_hardware_cost = gpu_model["cost"] + params["cpu_cost"] + params["ram_cost"] + params["other_hardware"]
-        power_consumption = gpu_model["power_w"]
-    else:
-        total_hardware_cost = params["gpu_cost"] + params["cpu_cost"] + params["ram_cost"] + params["other_hardware"]
-        power_consumption = params["power_consumption"]
-    
+    power_consumption = gpu_model["power_w"] if gpu_model else params["power_consumption"]
+
     # Calculate for different utilization rates
     for hours in range(1, 25):
         # Adjusted costs for different utilization rates
@@ -225,15 +219,10 @@ def generate_price_frontier_data(params, costs, gpu_model=None):
         # Minimum price per minute
         min_price = adjusted_cost / minutes_per_month
         
-        # Monthly profit at this minimum price
-        monthly_profit = (min_price * minutes_per_month) - adjusted_cost
-        
-        # Break-even time
-        break_even_time = total_hardware_cost / monthly_profit if monthly_profit > 0 else float('inf')
-        
         utilization_rates.append(hours)
         min_prices.append(min_price)
-        break_even_times.append(break_even_time)
+        # At the minimum price revenue equals cost, leaving no profit for payback.
+        break_even_times.append(float("inf"))
     
     return {
         "utilization_rates": utilization_rates,
