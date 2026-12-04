@@ -32,6 +32,9 @@ Serve the checked-in dashboard without regenerating its charts by running
 `uv run --locked python -m http.server 8000 --bind 127.0.0.1` from the
 repository root. Browse to `http://127.0.0.1:8000/`. JavaScript modules load over
 HTTP, and the dashboard loads Chart.js from its declared CDN URL.
+The checked-in chart and result files reflect the scenario used when they
+were last generated. Run the H100 command above to update the files for
+the manuscript scenario before serving them.
 
 Use the form for an interactive estimate. Edit `DEFAULT_PARAMS` in
 [run.py](../run.py) to change the generator defaults. Generated chart and
@@ -46,7 +49,8 @@ Run the serialization tests from the repository root after the locked setup.
 uv run --locked python -m unittest discover -s tests -v
 ```
 
-The tests check numeric payback values, `null` for unavailable payback, and
-rejection of unexpected non-finite values.
+The tests check that each minimum-price point has no finite payback, that
+reports preserve finite payback values and write `null` for unavailable
+payback, and that serialization rejects unexpected non-finite values.
 
 [Documentation index](README.md)
