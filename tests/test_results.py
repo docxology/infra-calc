@@ -1,10 +1,15 @@
 import json
 import unittest
 
-from run import serialize_results
+from run import DEFAULT_PARAMS, DEFAULT_GPU_MODEL, calculate_monthly_costs, generate_price_frontier_data, serialize_results
 
 
 class ResultsSerializationTests(unittest.TestCase):
+    def test_minimum_prices_have_no_finite_payback(self):
+        costs = calculate_monthly_costs(DEFAULT_PARAMS, DEFAULT_GPU_MODEL)
+        frontier = generate_price_frontier_data(DEFAULT_PARAMS, costs, DEFAULT_GPU_MODEL)
+        self.assertEqual(frontier["break_even_times"], [float("inf")] * 24)
+
     def test_unavailable_payback_is_null_and_finite_payback_stays_numeric(self):
         no_payback = float("inf")
         for payback, expected in ((no_payback, None), (19.25, 19.25)):

@@ -148,13 +148,8 @@ export function calculateMinimumCharge(params) {
  * @returns {Array} Array of data points for price frontier chart
  */
 export function generatePriceFrontierData(params) {
-    const { 
-        costs,
-        concurrentThreads,
-        hardwareCost,
-        hardwareLifespan
-    } = params;
-    
+    const { costs, concurrentThreads } = params;
+
     const utilizationRates = [];
     const minPrices = [];
     const breakEvenTimes = [];
@@ -176,15 +171,10 @@ export function generatePriceFrontierData(params) {
         // Minimum price per minute
         const minPrice = adjustedCost / minutesPerMonth;
         
-        // Monthly profit at this minimum price
-        const monthlyProfit = (minPrice * minutesPerMonth) - adjustedCost;
-        
-        // Break-even time
-        const breakEvenTime = monthlyProfit > 0 ? hardwareCost / monthlyProfit : Infinity;
-        
         utilizationRates.push(hours);
         minPrices.push(minPrice);
-        breakEvenTimes.push(breakEvenTime);
+        // At the minimum price revenue equals cost, leaving no profit for payback.
+        breakEvenTimes.push(Infinity);
     }
     
     return {
