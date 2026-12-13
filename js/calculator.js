@@ -113,7 +113,7 @@ export function calculateProfitability(monthlyRevenue, monthlyCost, hardwareCost
     // Calculate ROI over hardware lifespan
     const lifespanMonths = hardwareLifespan * 12;
     const lifetimeProfit = monthlyProfit * lifespanMonths;
-    const roi = (lifetimeProfit / hardwareCost) * 100;
+    const roi = hardwareCost === 0 ? null : (lifetimeProfit / hardwareCost) * 100;
     
     return {
         monthlyProfit,
@@ -335,4 +335,4 @@ export function calculateAll(params) {
         profitOverTime,
         costBreakdown
     };
-} 
+}

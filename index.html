@@ -133,6 +133,7 @@
                     <div class="result-item">
                         <span>ROI after hardware lifespan:</span>
                         <span id="lifetime-roi">0%</span>
+                        <span id="lifetime-roi-unavailable" hidden>Unavailable</span>
                     </div>
                 </div>
 
@@ -202,7 +203,10 @@
                                 <div class="roi-meter">
                                     <div class="roi-meter-fill" id="roi-meter-fill"></div>
                                 </div>
-                                <div class="roi-value">ROI: <span id="roi-value">0</span>%</div>
+                                <div class="roi-value">
+                                    ROI: <span id="roi-reading"><span id="roi-value">0</span>%</span>
+                                    <span id="roi-unavailable" hidden>Unavailable</span>
+                                </div>
                                 <div class="roi-time">Break-even: <span id="roi-breakeven">Never</span></div>
                             </div>
                         </div>
@@ -219,4 +223,4 @@
     <script src="js/precalculated/results.js"></script>
     <script type="module" src="js/main.js"></script>
 </body>
-</html> 
+</html>

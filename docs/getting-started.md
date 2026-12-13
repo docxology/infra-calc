@@ -53,4 +53,13 @@ The tests check that each minimum-price point has no finite payback, that
 reports preserve finite payback values and write `null` for unavailable
 payback, and that serialization rejects unexpected non-finite values.
 
+## Run the browser calculation tests
+
+From the repository root, run the ROI regressions with Node’s built-in test
+runner. They exercise the browser modules without installing Node packages.
+
+```sh
+node --test tests/test_browser_roi.mjs
+```
+
 [Documentation index](README.md)
