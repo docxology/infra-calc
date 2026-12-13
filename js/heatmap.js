@@ -93,6 +93,10 @@ export function generateHeatmapData(baseParams, xAxis, yAxis) {
  */
 export function createHeatmap(canvasId, heatmapData) {
     const { xValues, yValues, data, minProfit, maxProfit, xAxisLabel, yAxisLabel } = heatmapData;
+
+    function pointRadius({ chart }) {
+        return Math.min(chart.height / (yValues.length * 2.5), 20);
+    }
     
     // Create datasets for the heatmap
     const datasets = [];
@@ -129,17 +133,8 @@ export function createHeatmap(canvasId, heatmapData) {
                 const point = context.dataset.data[context.dataIndex];
                 return getHeatmapColor(point.profit, minProfit, maxProfit);
             },
-            pointRadius: function(context) {
-                const y = context.chart.height;
-                const xCount = xValues.length;
-                const yCount = yValues.length;
-                // Calculate optimal point size to fill the chart area
-                return Math.min(y / (yCount * 2.5), 20);
-            },
-            pointHoverRadius: function(context) {
-                const baseRadius = this.pointRadius(context);
-                return baseRadius * 1.2;
-            }
+            pointRadius,
+            pointHoverRadius: context => pointRadius(context) * 1.2
         });
     });
     

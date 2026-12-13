@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { calculateAll, calculateProfitability } from '../js/calculator.js';
 import { formatRoi } from '../js/charts.js';
-import { generateHeatmapData } from '../js/heatmap.js';
+import { createHeatmap, generateHeatmapData } from '../js/heatmap.js';
 
 const scenario = {
     chargePerMinute: 0.1,
@@ -49,4 +49,22 @@ test('zero-cost heatmap points keep their profit and display ROI as unavailable'
         assert.equal(point.roi, null);
         assert.equal(formatRoi(point.roi), 'Unavailable');
     }
+});
+
+test('heatmap radius callbacks work when called with a context and no receiver', (t) => {
+    globalThis.document = { getElementById: () => ({ getContext: () => ({}) }) };
+    globalThis.Chart = class {
+        constructor(_context, config) {
+            this.config = config;
+        }
+    };
+    t.after(() => {
+        delete globalThis.document;
+        delete globalThis.Chart;
+    });
+
+    const heatmap = createHeatmap('test-heatmap', generateHeatmapData(scenario, 'utilization', 'price'));
+    const { pointRadius, pointHoverRadius } = heatmap.config.data.datasets[0];
+    const context = { chart: { height: 240 } };
+    assert.equal(pointHoverRadius(context), pointRadius(context) * 1.2);
 });
