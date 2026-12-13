@@ -329,6 +329,18 @@ def generate_profitability_heatmap_data(base_params, x_param, y_param):
         "profit_matrix": profits
     }
 
+def shade_price_frontier(axes, utilization_rates, minimum_prices, upper_limit):
+    """Shade the two regions separated by the break-even price."""
+    axes.fill_between(
+        utilization_rates, minimum_prices, upper_limit,
+        color='#a2d9ff', alpha=0.4, label='Profit Zone',
+    )
+    axes.fill_between(
+        utilization_rates, minimum_prices, 0,
+        color='#ffcccc', alpha=0.3, label='Loss Zone',
+    )
+
+
 def create_visualizations(params, selected_gpu_model=None):
     """
     Create high-quality visualizations and save to the visualizations directory
@@ -554,14 +566,9 @@ def create_visualizations(params, selected_gpu_model=None):
     # Add reference line for current price
     current_price_cents = params["charge_per_minute"] * 100
     
-    # Add gradient background for different profitability zones
-    plt.fill_between(x_values, y_values, 0, 
-                    color='#a2d9ff', alpha=0.4, 
-                    label='Profit Zone',
-                    interpolate=True)
-    plt.fill_between(x_values, y_values, [max(y_values) * 1.1] * len(x_values), 
-                    color='#ffcccc', alpha=0.3,
-                    label='Loss Zone')
+    # Shade prices above and below the break-even line.
+    upper_price = max(y_values) * 1.2
+    shade_price_frontier(plt.gca(), x_values, y_values, upper_price)
     
     # Plot the minimum viable price line with enhanced styling
     plt.plot(x_values, y_values, 
@@ -621,7 +628,7 @@ def create_visualizations(params, selected_gpu_model=None):
     frame.set_facecolor('white')
     frame.set_edgecolor('gray')
     
-    plt.ylim(0, max(y_values) * 1.2)
+    plt.ylim(0, upper_price)
     plt.tight_layout()
     plt.savefig(vis_dir / 'price_frontier.png', dpi=150, bbox_inches='tight')
     plt.close()
