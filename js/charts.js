@@ -24,6 +24,10 @@ export function formatNumber(value, decimals = 2) {
     return value.toFixed(decimals);
 }
 
+export function formatRoi(roi) {
+    return Number.isFinite(roi) ? `${formatNumber(roi)}%` : 'Unavailable';
+}
+
 /**
  * Format time values in months
  * @param {number} months - Number of months
@@ -340,7 +344,11 @@ export function updateResults(results) {
     
     // Update break-even and ROI numbers
     document.getElementById('breakeven-time').textContent = formatTime(results.profitability.breakEvenTimeMonths);
-    document.getElementById('lifetime-roi').textContent = formatNumber(results.profitability.roi) + '%';
+    const roi = results.profitability.roi;
+    const roiDisplay = document.getElementById('lifetime-roi');
+    roiDisplay.textContent = formatRoi(roi);
+    roiDisplay.hidden = !Number.isFinite(roi);
+    document.getElementById('lifetime-roi-unavailable').hidden = !roiDisplay.hidden;
     
     // Update all charts
     updateAllCharts(results);
@@ -352,4 +360,4 @@ export function updateResults(results) {
     } else {
         profitElement.style.color = '#ef4444'; // Red for loss
     }
-} 
+}

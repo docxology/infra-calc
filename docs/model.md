@@ -23,6 +23,10 @@ requirement needs a separate feasibility check. The browser form uses
 editable thread counts for scenario exploration. GPU and pricing rows are
 bundled modeling assumptions.
 
+When all hardware purchase costs are zero, the browser reports lifespan ROI
+as unavailable because the ratio has no purchase cost to divide by. The
+monthly profit and payback calculations still use the formulas above.
+
 The reported monthly result includes depreciation. The cumulative plot also
 places purchases on its timeline. Use the [development backlog](development/backlog.md)
 for the open work on separating capital cash flows from the monthly model.

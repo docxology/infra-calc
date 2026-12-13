@@ -7,9 +7,9 @@ import { formatTime } from './charts.js';
 
 /**
  * Initialize the ROI calculator with sliders and event listeners
- * @param {Object} baseParams - Base parameters for calculations
+ * @param {() => Object} getBaseParams - Read the current form parameters
  */
-export function initRoiCalculator(baseParams) {
+export function initRoiCalculator(getBaseParams) {
     const utilizationSlider = document.getElementById('roi-utilization');
     const utilizationValueDisplay = document.getElementById('roi-utilization-value');
     
@@ -31,6 +31,7 @@ export function initRoiCalculator(baseParams) {
     }
     
     // Set initial values
+    const baseParams = getBaseParams();
     utilizationSlider.value = baseParams.dailyUtilization;
     priceSlider.value = baseParams.chargePerMinute;
     threadsSlider.value = baseParams.concurrentThreads;
@@ -46,17 +47,17 @@ export function initRoiCalculator(baseParams) {
     // Add event listeners
     utilizationSlider.addEventListener('input', () => {
         utilizationValueDisplay.textContent = utilizationSlider.value;
-        updateRoiDisplay(baseParams);
+        updateRoiDisplay(getBaseParams());
     });
     
     priceSlider.addEventListener('input', () => {
         priceValueDisplay.textContent = priceSlider.value;
-        updateRoiDisplay(baseParams);
+        updateRoiDisplay(getBaseParams());
     });
     
     threadsSlider.addEventListener('input', () => {
         threadsValueDisplay.textContent = threadsSlider.value;
-        updateRoiDisplay(baseParams);
+        updateRoiDisplay(getBaseParams());
     });
 }
 
@@ -88,9 +89,20 @@ export function updateRoiDisplay(baseParams) {
     const roi = results.profitability.roi;
     const breakEvenMonths = results.profitability.breakEvenTimeMonths;
     
-    // Update displays
-    roiValueDisplay.textContent = roi.toFixed(2);
+    const roiAvailable = Number.isFinite(roi);
+    document.getElementById('roi-reading').hidden = !roiAvailable;
+    document.getElementById('roi-unavailable').hidden = roiAvailable;
     breakEvenDisplay.textContent = formatTime(breakEvenMonths);
+
+    meterFill.hidden = !roiAvailable;
+    meterFill.classList.remove('animate');
+    if (!roiAvailable) {
+        meterFill.style.width = '0%';
+        meterFill.style.backgroundColor = '';
+        return;
+    }
+
+    roiValueDisplay.textContent = roi.toFixed(2);
     
     // Update meter fill width based on ROI
     const meterWidth = calculateMeterWidth(roi);
@@ -100,7 +112,6 @@ export function updateRoiDisplay(baseParams) {
     updateMeterColor(meterFill, roi);
     
     // Add animation to highlight changes
-    meterFill.classList.remove('animate');
     void meterFill.offsetWidth; // Trigger reflow to restart animation
     meterFill.classList.add('animate');
 }
@@ -141,4 +152,4 @@ function updateMeterColor(meterElement, roi) {
         // Strong green for excellent ROI
         meterElement.style.backgroundColor = 'rgba(52, 211, 153, 0.7)';
     }
-} 
+}
