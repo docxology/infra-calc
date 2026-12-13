@@ -3,7 +3,7 @@
  */
 
 import { calculateAll } from './calculator.js';
-import { formatCurrency, formatTime } from './charts.js';
+import { formatCurrency, formatRoi, formatTime } from './charts.js';
 import { createChart } from './chart-manager.js';
 
 /**
@@ -165,7 +165,7 @@ export function createHeatmap(canvasId, heatmapData) {
                             const labels = [
                                 `Monthly ${isProfit ? 'Profit' : 'Loss'}: ${formatCurrency(Math.abs(point.profit))}`,
                                 `Break-even: ${formatTime(point.breakEven)}`,
-                                `ROI: ${point.roi.toFixed(2)}%`
+                                `ROI: ${formatRoi(point.roi)}`
                             ];
                             return labels;
                         }
@@ -240,4 +240,4 @@ function getHeatmapColor(profit, minProfit, maxProfit) {
         const blue = 100 - (intensity * 70);
         return `rgba(${red}, ${green}, ${blue}, 0.8)`;
     }
-} 
+}
