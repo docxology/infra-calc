@@ -204,7 +204,7 @@ function init() {
         calculateAndDisplayResults();
         
         // Initialize the ROI calculator
-        initRoiCalculator(defaultValues);
+        initRoiCalculator(getInputValues);
         
         // Set up event listeners after initial calculation
         setupEventListeners();
@@ -298,4 +298,4 @@ export {
     calculateAndDisplayResults,
     resetToDefaults,
     applyHardwareConfig
-}; 
+};
