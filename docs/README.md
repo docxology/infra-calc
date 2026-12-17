@@ -6,6 +6,7 @@ usage, GPU and cost assumptions.
 | Guide | Contents |
 | --- | --- |
 | [Set up and run the calculator](getting-started.md) | Locked Python setup, browser dashboard and headless regeneration |
+| [Interface index](api/README.md) | Driver options, browser modules and generated records |
 | [Model and assumptions](model.md) | Units, equations, GPU capacity and interpretation |
 | [Source and generated files](source-tree.md) | File roles for the browser, generator and outputs |
 | [Manuscript](manuscript/README.md) | Software methods, worked scenario and evidence |
