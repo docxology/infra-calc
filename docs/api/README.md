@@ -4,7 +4,11 @@
 
 Run [`run.py`](../../run.py) from the checkout root. `--gpu N` selects a
 bundled hardware row by its one-based index. The driver uses the first row
-when the option is absent or outside the available range. `--generate-only`
+when the option is absent or outside the available range. The current
+capacity calculation reports at least one thread even when the selected model
+exceeds available memory. That result does not establish hardware feasibility.
+
+`--generate-only`
 writes the same scenario outputs without starting the local server or opening
 a browser. The default mode serves the checkout as static files on loopback.
 See the [setup guide](../getting-started.md) for the locked commands.
@@ -18,8 +22,11 @@ See the [setup guide](../getting-started.md) for the locked commands.
 ## Browser modules
 
 [index.html](../../index.html) loads the precomputed browser script and the
-interactive modules. The dashboard recalculates edited scenarios in the
-browser. Its chart views use Chart.js loaded by the page.
+interactive modules and loads Chart.js for charts. The generated script also
+attaches its own ROI handlers. On the shipped page, moving the ROI sliders can
+display the generated demo estimate in place of the browser model result, and
+the Calculate button can display a demo alert without recalculating. See
+[IC-01 in the backlog](../development/backlog.md) for the affected handlers.
 
 | Module | Interface |
 | --- | --- |
@@ -30,5 +37,7 @@ browser. Its chart views use Chart.js loaded by the page.
 | [debug.js](../../js/debug.js) | Logs diagnostics for supplied scenario parameters. |
 
 The [model guide](../model.md) defines input units and calculation
-assumptions. The [reproduction guide](../reproduction/manuscript.md)
+assumptions. Payback currently uses monthly profit after depreciation, and the
+cumulative series records the balance before applying the current month's
+activity. See IC-03 in the [backlog](../development/backlog.md). The [reproduction guide](../reproduction/manuscript.md)
 connects the generated files to manuscript verification.
