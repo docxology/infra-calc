@@ -5,7 +5,7 @@ and locks the NumPy and Matplotlib versions used by the generator.
 
 ```sh
 uv sync --locked
-uv run --locked python run.py
+uv run --locked python run.py --gpu 3
 ```
 
 The driver generates PNGs and JSON in `visualizations/`, writes the browser
@@ -19,7 +19,10 @@ CPU using the chosen row's purchase price, VRAM and power assumptions. The
 driver lists the available models when it starts. Use
 `uv run --locked python run.py --help` to inspect the options without generating
 files. The driver selects the first row by default and when the requested
-number is outside the available range.
+number is outside the available range. The bundled first row (RTX 5090, 24 GB)
+is below the default 40 GB requirement, so the driver stops with an
+infeasible-configuration message; pass a larger row such as `--gpu 3` (H100,
+80 GB) to generate the worked scenario.
 
 For an offline generation run on the bundled H100 scenario, use the
 noninteractive Matplotlib backend and generate the inputs without the server.
@@ -51,7 +54,13 @@ uv run --locked python -m unittest discover -s tests -v
 
 The tests check that each minimum-price point has no finite payback, that
 reports preserve finite payback values and write `null` for unavailable
-payback, and that serialization rejects unexpected non-finite values.
+payback or ROI, that infeasible GPU memory reports zero capacity, that
+payback and cumulative profit use cash flow, and that serialization rejects
+unexpected non-finite values.
+
+The same two suites run in GitHub Actions on pull requests and pushes to
+`main` (`.github/workflows/ci.yml`), using the locked Python environment and
+Node's built-in test runner.
 
 ## Run the browser calculation tests
 

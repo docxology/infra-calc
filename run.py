@@ -25,7 +25,6 @@ DEFAULT_PARAMS = {
     
     # LLM Parameters
     "llm_size": 70,
-    "inference_time": 1.0,
     "vram_required": 40,
     
     # Hardware Costs
@@ -86,16 +85,11 @@ def calculate_electricity_cost(power_consumption, hours_per_day, cost_per_kwh):
     return monthly_cost
 
 def calculate_max_concurrent_threads(gpu_memory_gb, vram_required_per_model):
-    """Calculate the maximum number of concurrent threads based on GPU memory constraints"""
-    if vram_required_per_model <= 0:
-        return 1  # Default to 1 if model requirements are invalid
+    """Return the whole number of instances that fit, or zero when infeasible"""
+    if vram_required_per_model <= 0 or gpu_memory_gb < vram_required_per_model:
+        return 0
     
-    # Calculate raw maximum threads
-    max_threads = int(gpu_memory_gb / vram_required_per_model)
-    
-    # Return at least 1 thread even if the model is too large for the GPU
-    # (in a real implementation, we'd raise an error or warning)
-    return max(1, max_threads)
+    return int(gpu_memory_gb / vram_required_per_model)
 
 def calculate_hardware_depreciation(hardware_cost, lifespan_years):
     """Calculate monthly hardware depreciation cost"""
@@ -144,21 +138,28 @@ def calculate_monthly_costs(params, gpu_model=None):
         "power_consumption": power_consumption
     }
 
-def calculate_profitability(monthly_revenue, monthly_cost, hardware_cost, hardware_lifespan):
-    """Calculate profitability metrics"""
-    # Calculate monthly profit
+def calculate_profitability(monthly_revenue, monthly_cost, hardware_cost, hardware_lifespan, operating_cost=None):
+    """Calculate accounting profitability and cash-flow payback metrics"""
+    # Calculate monthly accounting profit (includes depreciation)
     monthly_profit = monthly_revenue - monthly_cost
     
     # Calculate profit margin
     profit_margin = (monthly_profit / monthly_revenue) * 100 if monthly_revenue > 0 else 0
     
-    # Calculate break-even time in months
-    break_even_time_months = hardware_cost / monthly_profit if monthly_profit > 0 else float('inf')
+    # Cash flow excludes depreciation; the purchase is charged once at month zero
+    if operating_cost is None:
+        lifespan_months = hardware_lifespan * 12
+        hardware_depreciation = hardware_cost / lifespan_months if lifespan_months > 0 else 0.0
+        operating_cost = monthly_cost - hardware_depreciation
+    monthly_cash_flow = monthly_revenue - operating_cost
+    
+    # Calculate break-even time in months from operating cash flow
+    break_even_time_months = hardware_cost / monthly_cash_flow if monthly_cash_flow > 0 else float('inf')
     
     # Calculate ROI over hardware lifespan
     lifespan_months = hardware_lifespan * 12
     lifetime_profit = monthly_profit * lifespan_months
-    roi = (lifetime_profit / hardware_cost) * 100
+    roi = None if hardware_cost == 0 else (lifetime_profit / hardware_cost) * 100
     
     return {
         "monthly_profit": monthly_profit,
@@ -217,7 +218,10 @@ def generate_price_frontier_data(params, costs, gpu_model=None):
         minutes_per_month = hours * 60 * 30 * constrained_threads
         
         # Minimum price per minute
-        min_price = adjusted_cost / minutes_per_month
+        if constrained_threads > 0 and minutes_per_month > 0:
+            min_price = adjusted_cost / minutes_per_month
+        else:
+            min_price = None
         
         utilization_rates.append(hours)
         min_prices.append(min_price)
@@ -238,6 +242,9 @@ def generate_profit_over_time_data(params, monthly_revenue, monthly_costs, gpu_m
     else:
         total_hardware_cost = params["gpu_cost"] + params["cpu_cost"] + params["ram_cost"] + params["other_hardware"]
     
+    # Cash costs exclude depreciation so the purchase is only charged once
+    operating_cost = monthly_costs["electricity_cost_monthly"] + monthly_costs["maintenance_cost"]
+    
     months = []
     cumulative_profit = []
     cumulative_cost = []
@@ -250,21 +257,22 @@ def generate_profit_over_time_data(params, monthly_revenue, monthly_costs, gpu_m
     
     # Calculate for 3x hardware lifespan to show long-term trends
     total_months = min(params["hardware_lifespan"] * 36, 60)  # Cap at 5 years (60 months)
+    lifespan_months = params["hardware_lifespan"] * 12
     
     for month in range(total_months + 1):
+        # Apply each month's activity before recording that month's balance
+        if month > 0:
+            current_profit += monthly_revenue - operating_cost
+            current_cost += operating_cost
+            current_revenue += monthly_revenue
+        
         months.append(month)
         cumulative_profit.append(current_profit)
         cumulative_cost.append(current_cost)
         cumulative_revenue.append(current_revenue)
         
-        # Add monthly revenue and costs
-        if month > 0:
-            current_profit += monthly_revenue - monthly_costs["total_monthly_cost"]
-            current_cost += monthly_costs["total_monthly_cost"]
-            current_revenue += monthly_revenue
-        
         # Handle hardware replacement at end of life
-        if month > 0 and month % (params["hardware_lifespan"] * 12) == 0 and month < total_months:
+        if month > 0 and month % lifespan_months == 0 and month < total_months:
             current_profit -= total_hardware_cost
             current_cost += total_hardware_cost
     
@@ -395,7 +403,8 @@ def create_visualizations(params, selected_gpu_model=None):
         monthly_revenue, 
         monthly_costs["total_monthly_cost"], 
         monthly_costs["total_hardware_cost"],
-        adjusted_params["hardware_lifespan"]
+        adjusted_params["hardware_lifespan"],
+        monthly_costs["electricity_cost_monthly"] + monthly_costs["maintenance_cost"]
     )
     
     # Generate datasets for charts
@@ -561,19 +570,33 @@ def create_visualizations(params, selected_gpu_model=None):
     
     # Calculate minimum viable price for different utilization levels
     x_values = price_frontier_data["utilization_rates"]
-    y_values = [p * 100 for p in price_frontier_data["min_prices"]]  # Convert to cents
+    raw_min_prices = price_frontier_data["min_prices"]
+    feasible_points = [
+        (hours, price * 100)
+        for hours, price in zip(x_values, raw_min_prices)
+        if price is not None
+    ]
     
     # Add reference line for current price
     current_price_cents = params["charge_per_minute"] * 100
     
     # Shade prices above and below the break-even line.
-    upper_price = max(y_values) * 1.2
-    shade_price_frontier(plt.gca(), x_values, y_values, upper_price)
+    if feasible_points:
+        x_values = [point[0] for point in feasible_points]
+        y_values = [point[1] for point in feasible_points]
+        upper_price = max(y_values) * 1.2
+        shade_price_frontier(plt.gca(), x_values, y_values, upper_price)
+    else:
+        x_values = price_frontier_data["utilization_rates"]
+        y_values = []
+        upper_price = max(current_price_cents * 1.2, 1)
+        plt.figtext(0.5, 0.5, 'No feasible GPU capacity for this model', ha='center', fontsize=14)
     
     # Plot the minimum viable price line with enhanced styling
-    plt.plot(x_values, y_values, 
-             color='#3498db', linewidth=3, marker='o', 
-             markersize=6, markerfacecolor='white', markeredgewidth=2)
+    if y_values:
+        plt.plot(x_values, y_values, 
+                 color='#3498db', linewidth=3, marker='o', 
+                 markersize=6, markerfacecolor='white', markeredgewidth=2)
     
     # Add horizontal line for current price
     plt.axhline(y=current_price_cents, color='#27ae60', linestyle='--', 
@@ -585,10 +608,11 @@ def create_visualizations(params, selected_gpu_model=None):
     
     # Mark current operation point
     current_min_price = None
-    for i, hours in enumerate(x_values):
-        if hours == params["utilization_rate"]:
-            current_min_price = y_values[i]
-            break
+    if y_values:
+        for i, hours in enumerate(x_values):
+            if hours == params["utilization_rate"]:
+                current_min_price = y_values[i]
+                break
     
     if current_min_price:
         plt.scatter([params["utilization_rate"]], [current_min_price], 
@@ -614,13 +638,13 @@ def create_visualizations(params, selected_gpu_model=None):
     plt.ylabel('Minimum Price (cents per minute)')
     
     # Add better annotations to explain the chart
-    min_price = min(y_values)
-    max_price = max(y_values)
-    plt.annotate('Higher utilization\nreduces minimum\nviable price', 
-                xy=(20, min_price * 1.1), 
-                xytext=(18, min_price * 2), 
-                arrowprops=dict(arrowstyle='->'),
-                bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="gray", alpha=0.8))
+    if y_values:
+        min_price = min(y_values)
+        plt.annotate('Higher utilization\nreduces minimum\nviable price', 
+                    xy=(x_values[y_values.index(min_price)], min_price * 1.1), 
+                    xytext=(18, min_price * 2), 
+                    arrowprops=dict(arrowstyle='->'),
+                    bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="gray", alpha=0.8))
     
     # Enhanced legend with shadow
     legend = plt.legend(loc='upper right', framealpha=0.9, shadow=True)
@@ -634,11 +658,14 @@ def create_visualizations(params, selected_gpu_model=None):
     plt.close()
     
     # 4. Enhanced Profitability Heatmaps
-    # Define combinations to generate
+    # Define combinations to generate (all ordered axis pairs)
     heatmap_combinations = [
         ('utilization', 'price'),
         ('utilization', 'threads'),
-        ('price', 'threads')
+        ('price', 'utilization'),
+        ('price', 'threads'),
+        ('threads', 'utilization'),
+        ('threads', 'price')
     ]
     
     # Define a custom colormap for better visualization of profits and losses
@@ -881,11 +908,19 @@ def create_visualizations(params, selected_gpu_model=None):
     # Create a horizontal bar chart
     y_pos = np.arange(len(GPU_MODELS))
 
-    # Create bars with color gradient based on efficiency
-    norm = plt.Normalize(min(cost_per_thread), max(cost_per_thread))
-    colors = plt.cm.viridis_r(norm(cost_per_thread))
+    finite_costs = [value for value in cost_per_thread if np.isfinite(value)]
+    plot_values = [value if np.isfinite(value) else 0.0 for value in cost_per_thread]
 
-    bars = plt.barh(y_pos, cost_per_thread, color=colors)
+    # Create bars with color gradient based on efficiency
+    lower = min(finite_costs) if finite_costs else 0.0
+    upper = max(finite_costs) if finite_costs else 1.0
+    norm = plt.Normalize(lower, upper)
+    colors = [
+        plt.cm.viridis_r(norm(value)) if np.isfinite(value) else (0.7, 0.7, 0.7, 1.0)
+        for value in cost_per_thread
+    ]
+
+    bars = plt.barh(y_pos, plot_values, color=colors)
 
     plt.yticks(y_pos, gpu_names)
     plt.xlabel('Cost per Concurrent Thread ($)')
@@ -893,16 +928,18 @@ def create_visualizations(params, selected_gpu_model=None):
 
     # Add value labels
     for i, v in enumerate(cost_per_thread):
-        if v == float('inf'):
-            label = "∞"
+        if not np.isfinite(v):
+            label = "N/A"
+            text_x = 1000
         else:
             label = f"${v:,.0f}"
-        plt.text(v + 1000, i, label, va='center', fontweight='bold')
+            text_x = v + 1000
+        plt.text(text_x, i, label, va='center', fontweight='bold')
 
         # Add thread count and total cost as additional info
         threads = max_threads_per_gpu[i]
         cost = gpu_costs[i]
-        plt.text(v/2, i, f"{threads} threads | ${cost:,.0f}",
+        plt.text(plot_values[i] / 2, i, f"{threads} threads | ${cost:,.0f}",
                 va='center', ha='center', color='white', fontweight='bold')
 
     plt.tight_layout()
@@ -1009,14 +1046,19 @@ function loadPreCalculatedResults() {{
     document.getElementById('breakeven-time').textContent = Number.isFinite(breakEvenTime)
         ? Math.floor(breakEvenTime) + ' months'
         : 'Never';
-    animateCounter('lifetime-roi', 0, preCalculatedResults.profitability.roi);
+    const lifetimeRoi = preCalculatedResults.profitability.roi;
+    const lifetimeRoiAvailable = Number.isFinite(lifetimeRoi);
+    document.getElementById('lifetime-roi').hidden = !lifetimeRoiAvailable;
+    document.getElementById('lifetime-roi-unavailable').hidden = lifetimeRoiAvailable;
+    if (lifetimeRoiAvailable) {{
+        animateCounter('lifetime-roi', 0, lifetimeRoi);
+    }}
     
     // Set form values to match the calculation parameters
     document.getElementById('charge-per-minute').value = {self.params["charge_per_minute"]};
     document.getElementById('utilization-rate').value = {self.params["utilization_rate"]};
     document.getElementById('concurrent-threads').value = {self.params["concurrent_threads"]};
     document.getElementById('llm-size').value = {self.params["llm_size"]};
-    document.getElementById('inference-time').value = {self.params["inference_time"]};
     document.getElementById('vram-required').value = {self.params["vram_required"]};
     document.getElementById('gpu-cost').value = {self.params["gpu_cost"]};
     document.getElementById('cpu-cost').value = {self.params["cpu_cost"]};
@@ -1036,18 +1078,26 @@ function loadPreCalculatedResults() {{
     document.getElementById('roi-threads').value = {self.params["concurrent_threads"]};
     
     const roi = preCalculatedResults.profitability.roi;
-    document.getElementById('roi-value').textContent = roi.toFixed(1);
+    const roiAvailable = Number.isFinite(roi);
+    document.getElementById('roi-reading').hidden = !roiAvailable;
+    document.getElementById('roi-unavailable').hidden = roiAvailable;
     document.getElementById('roi-breakeven').textContent = '{format_breakeven_time(self.results["profitability"]["break_even_time_months"])}';
     
     // Set ROI meter fill with animation
     const roiMeterFill = document.getElementById('roi-meter-fill');
-    const roiPercentage = Math.min(Math.max(roi / 200, 0), 1) * 100;
-    roiMeterFill.style.backgroundColor = roi > 0 ? '#4CAF50' : '#F44336';
-    
-    // Animate the ROI meter fill
-    setTimeout(() => {{
-        roiMeterFill.style.width = roiPercentage + '%';
-    }}, 300);
+    if (roiAvailable) {{
+        document.getElementById('roi-value').textContent = roi.toFixed(1);
+        const roiPercentage = Math.min(Math.max(roi / 200, 0), 1) * 100;
+        roiMeterFill.style.backgroundColor = roi > 0 ? '#4CAF50' : '#F44336';
+        
+        // Animate the ROI meter fill
+        setTimeout(() => {{
+            roiMeterFill.style.width = roiPercentage + '%';
+        }}, 300);
+    }} else {{
+        roiMeterFill.style.width = '0%';
+        roiMeterFill.style.backgroundColor = '';
+    }}
     
     // Display GPU model and VRAM constraints info
     if (preCalculatedResults.selected_gpu_model) {{
@@ -1146,8 +1196,7 @@ function loadChartImages() {{
     const chartImageMap = {{
         'profit-chart': 'visualizations/profit_over_time.png',
         'cost-breakdown-chart': 'visualizations/cost_breakdown.png',
-        'price-frontier-chart': 'visualizations/price_frontier.png',
-        'profitability-heatmap': 'visualizations/heatmap_price_vs_utilization.png'
+        'price-frontier-chart': 'visualizations/price_frontier.png'
     }};
     
     // Add new GPU-related chart images to the map
@@ -1208,53 +1257,6 @@ function loadChartImages() {{
             resultsPanel.appendChild(card);
         }});
     }}
-    
-    // Set up heatmap controls with enhanced behavior
-    const generateHeatmapBtn = document.getElementById('generate-heatmap');
-    const xAxisSelect = document.getElementById('heatmap-x-axis');
-    const yAxisSelect = document.getElementById('heatmap-y-axis');
-    
-    if (generateHeatmapBtn && xAxisSelect && yAxisSelect) {{
-        generateHeatmapBtn.addEventListener('click', function() {{
-            const xAxis = xAxisSelect.value;
-            const yAxis = yAxisSelect.value;
-            
-            // Prevent same axis selection
-            if (xAxis === yAxis) {{
-                alert('Please select different parameters for X and Y axes');
-                return;
-            }}
-            
-            // Get the heatmap canvas
-            const heatmapCanvas = document.getElementById('profitability-heatmap');
-            if (!heatmapCanvas) return;
-            
-            // Add loading indicator
-            const loadingIndicator = document.getElementById('heatmap-loading-indicator');
-            if (loadingIndicator) loadingIndicator.style.display = 'block';
-            
-            // Add fade-out effect to current image
-            const currentImg = heatmapCanvas.parentNode.querySelector('img');
-            if (currentImg) {{
-                currentImg.style.opacity = '0.3';
-            }}
-            
-            // Load the appropriate pre-generated heatmap with a small delay for visual effect
-            setTimeout(() => {{
-                replaceCanvasWithImage(heatmapCanvas, `visualizations/heatmap_${{yAxis}}_vs_${{xAxis}}.png`);
-                
-                // Hide loading indicator
-                if (loadingIndicator) loadingIndicator.style.display = 'none';
-                
-                // Apply fade-in effect to new image
-                const newImg = heatmapCanvas.parentNode.querySelector('img');
-                if (newImg) {{
-                    newImg.style.opacity = '0.3';
-                    setTimeout(() => {{ newImg.style.opacity = '1'; }}, 50);
-                }}
-            }}, 500);
-        }});
-    }}
 }}
 
 // Helper function to replace a canvas with an image
@@ -1262,7 +1264,6 @@ function replaceCanvasWithImage(canvas, imagePath) {{
     if (!canvas) return;
     
     const img = new Image();
-    img.src = imagePath;
     img.className = 'pre-generated-chart';
     img.alt = canvas.id.replace('-chart', '').replace('-', ' ');
     
@@ -1275,21 +1276,21 @@ function replaceCanvasWithImage(canvas, imagePath) {{
     
     // Add transition for smooth loading
     img.style.transition = 'opacity 0.3s ease';
-    
-    // Handle error if image doesn't exist
-    img.onerror = function() {{
-        console.warn(`Image ${{imagePath}} not found`);
-        // Keep the canvas if image isn't found
-    }};
-    
-    // Apply fade-in effect
     img.style.opacity = '0';
     
-    const parent = canvas.parentNode;
-    parent.replaceChild(img, canvas);
+    // Only replace the canvas once the image has loaded
+    img.onload = function() {{
+        const parent = canvas.parentNode;
+        if (!parent) return;
+        parent.replaceChild(img, canvas);
+        setTimeout(() => {{ img.style.opacity = '1'; }}, 50);
+    }};
     
-    // Trigger fade-in
-    setTimeout(() => {{ img.style.opacity = '1'; }}, 50);
+    img.onerror = function() {{
+        console.warn(`Image ${{imagePath}} not found; keeping the interactive chart`);
+    }};
+    
+    img.src = imagePath;
 }}
 
 // Helper function to check if a file exists (for animations)
@@ -1431,50 +1432,6 @@ document.addEventListener('DOMContentLoaded', function() {{
         loadPreCalculatedResults();
         loadChartImages();
     }}, 300);
-    
-    // Disable the calculate button - we're using pre-calculated results
-    const calculateBtn = document.getElementById('calculate-btn');
-    if (calculateBtn) {{
-        calculateBtn.textContent = 'Results Pre-calculated';
-        
-        calculateBtn.addEventListener('click', function(e) {{
-            e.preventDefault();
-            alert('This demo uses pre-calculated results. Modify run.py parameters and re-run to see different calculations.');
-        }});
-    }}
-    
-    // Make ROI slider controls work interactively
-    const roiSliders = document.querySelectorAll('.roi-calculator input[type="range"]');
-    roiSliders.forEach(slider => {{
-        slider.addEventListener('input', function() {{
-            // Update displayed value
-            const valueSpan = document.getElementById(`${{this.id}}-value`);
-            if (valueSpan) valueSpan.textContent = this.value;
-            
-            // Calculate new ROI (simplified - normally would recalculate properly)
-            const utilizationValue = parseFloat(document.getElementById('roi-utilization').value);
-            const priceValue = parseFloat(document.getElementById('roi-price').value);
-            const threadsValue = parseFloat(document.getElementById('roi-threads').value);
-            
-            // For demo purposes, simulate ROI change based on sliders
-            // In a real implementation, this would recalculate properly
-            const baseRoi = preCalculatedResults.profitability.roi;
-            const utilizationFactor = utilizationValue / {self.params["utilization_rate"]};
-            const priceFactor = priceValue / {self.params["charge_per_minute"]};
-            const threadsFactor = threadsValue / {self.params["concurrent_threads"]};
-            
-            const estimatedRoi = baseRoi * utilizationFactor * priceFactor * threadsFactor;
-            
-            // Update ROI display
-            document.getElementById('roi-value').textContent = estimatedRoi.toFixed(1);
-            
-            // Update meter
-            const roiMeterFill = document.getElementById('roi-meter-fill');
-            const roiPercentage = Math.min(Math.max(estimatedRoi / 200, 0), 1) * 100;
-            roiMeterFill.style.width = roiPercentage + '%';
-            roiMeterFill.style.backgroundColor = estimatedRoi > 0 ? '#4CAF50' : '#F44336';
-        }});
-    }});
 }});
 """
         
@@ -1761,6 +1718,13 @@ def main():
     desired_threads = DEFAULT_PARAMS["concurrent_threads"]
     actual_threads = min(desired_threads, max_threads)
     
+    if max_threads == 0:
+        print(f"\n\033[1;91m❌ INFEASIBLE CONFIGURATION\033[0m")
+        print(f"   {selected_gpu['name']} has {selected_gpu['memory_gb']} GB of memory, but the model requires")
+        print(f"   {DEFAULT_PARAMS['vram_required']} GB per instance, so no thread can run.")
+        print("   Select a larger GPU with --gpu or lower the VRAM requirement in DEFAULT_PARAMS.\n")
+        return 1
+    
     # Show warning if thread count is constrained
     if actual_threads < desired_threads:
         print(f"\n\033[1;93m⚠️  VRAM CONSTRAINT DETECTED\033[0m")
@@ -1784,6 +1748,7 @@ def main():
         roi = results["profitability"]["roi"]
         
         # Use box drawing characters for a nicer table
+        roi_text = "Unavailable" if roi is None else f"{roi:.1f}%"
         print("\n┌" + "─"*60 + "┐")
         print(f"│{'Key Results':^60}│")
         print("├" + "─"*60 + "┤")
@@ -1791,7 +1756,7 @@ def main():
         print(f"│ {'Monthly Costs:':<30} ${monthly_cost:,.2f} {'':>15}│")
         print(f"│ {'Monthly Profit:':<30} ${monthly_profit:,.2f} {'':>15}│")
         print(f"│ {'Break-even Time:':<30} {format_breakeven_time(break_even_time)} {'':>15}│")
-        print(f"│ {'ROI over Hardware Lifespan:':<30} {roi:.1f}% {'':>15}│")
+        print(f"│ {'ROI over Hardware Lifespan:':<30} {roi_text} {'':>15}│")
         print("└" + "─"*60 + "┘")
         
         # Add profitability summary with color coding
@@ -1800,7 +1765,10 @@ def main():
             profit_color = "\033[1;92m"  # Bright green
             
             # Add some emoji and more context based on ROI
-            if roi > 150:
+            if roi is None:
+                emoji = "ℹ️"
+                context = "ROI unavailable (zero purchase cost)"
+            elif roi > 150:
                 emoji = "🚀"
                 context = "Excellent ROI"
             elif roi > 100:
