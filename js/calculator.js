@@ -95,20 +95,29 @@ export function calculateMonthlyCosts(params) {
 /**
  * Calculate profitability metrics
  * @param {number} monthlyRevenue - Monthly revenue
- * @param {number} monthlyCost - Monthly costs
+ * @param {number} monthlyCost - Monthly accounting costs (including depreciation)
  * @param {number} hardwareCost - Total hardware cost
  * @param {number} hardwareLifespan - Hardware lifespan in years
+ * @param {number} [operatingCost] - Monthly operating cash costs (electricity + maintenance)
  * @returns {Object} Profitability metrics
  */
-export function calculateProfitability(monthlyRevenue, monthlyCost, hardwareCost, hardwareLifespan) {
-    // Calculate monthly profit
+export function calculateProfitability(monthlyRevenue, monthlyCost, hardwareCost, hardwareLifespan, operatingCost = null) {
+    // Calculate monthly accounting profit (includes depreciation)
     const monthlyProfit = monthlyRevenue - monthlyCost;
     
     // Calculate profit margin
     const profitMargin = monthlyRevenue > 0 ? (monthlyProfit / monthlyRevenue) * 100 : 0;
     
-    // Calculate break-even time in months
-    const breakEvenTimeMonths = monthlyProfit > 0 ? hardwareCost / monthlyProfit : Infinity;
+    // Cash flow excludes depreciation; the purchase is charged once at month zero
+    if (operatingCost === null) {
+        const lifespanMonths = hardwareLifespan * 12;
+        const hardwareDepreciation = lifespanMonths > 0 ? hardwareCost / lifespanMonths : 0;
+        operatingCost = monthlyCost - hardwareDepreciation;
+    }
+    const monthlyCashFlow = monthlyRevenue - operatingCost;
+    
+    // Calculate break-even time in months from operating cash flow
+    const breakEvenTimeMonths = monthlyCashFlow > 0 ? hardwareCost / monthlyCashFlow : Infinity;
     
     // Calculate ROI over hardware lifespan
     const lifespanMonths = hardwareLifespan * 12;
@@ -197,6 +206,9 @@ export function generateProfitOverTimeData(params) {
         hardwareLifespan
     } = params;
     
+    // Cash costs exclude depreciation so the purchase is only charged once
+    const operatingCost = monthlyCosts.electricityCostMonthly + monthlyCosts.maintenanceCost;
+    
     const months = [];
     const cumulativeProfit = [];
     const cumulativeCost = [];
@@ -209,22 +221,23 @@ export function generateProfitOverTimeData(params) {
     
     // Calculate for 3x hardware lifespan to show long-term trends
     const totalMonths = Math.min(hardwareLifespan * 36, 60); // Cap at 5 years (60 months)
+    const lifespanMonths = hardwareLifespan * 12;
     
     for (let month = 0; month <= totalMonths; month++) {
+        // Apply each month's activity before recording that month's balance
+        if (month > 0) {
+            currentProfit += monthlyRevenue - operatingCost;
+            currentCost += operatingCost;
+            currentRevenue += monthlyRevenue;
+        }
+        
         months.push(month);
         cumulativeProfit.push(currentProfit);
         cumulativeCost.push(currentCost);
         cumulativeRevenue.push(currentRevenue);
         
-        // Add monthly revenue and costs
-        if (month > 0) {
-            currentProfit += monthlyRevenue - monthlyCosts.totalMonthlyCost;
-            currentCost += monthlyCosts.totalMonthlyCost;
-            currentRevenue += monthlyRevenue;
-        }
-        
         // Handle hardware replacement at end of life
-        if (month > 0 && month % (hardwareLifespan * 12) === 0 && month < totalMonths) {
+        if (month > 0 && month % lifespanMonths === 0 && month < totalMonths) {
             currentProfit -= hardwareCost;
             currentCost += hardwareCost;
         }
@@ -287,7 +300,8 @@ export function calculateAll(params) {
         monthlyRevenue,
         monthlyCosts.totalMonthlyCost,
         hardwareCost,
-        hardwareLifespan
+        hardwareLifespan,
+        monthlyCosts.electricityCostMonthly + monthlyCosts.maintenanceCost
     );
     
     // Calculate minimum charge for profitability

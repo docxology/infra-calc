@@ -14,8 +14,7 @@ export const defaultConfigs = {
         performance: {
             vramRequired: 16,      // GB
             powerConsumption: 450, // Watts
-            maxThreads: 1,         // Concurrent inference threads
-            inferenceTime: 0.5     // Minutes per average request
+            maxThreads: 1          // Concurrent inference threads
         }
     },
     medium: {
@@ -30,8 +29,7 @@ export const defaultConfigs = {
         performance: {
             vramRequired: 24,      // GB
             powerConsumption: 600, // Watts
-            maxThreads: 1,         // Concurrent inference threads
-            inferenceTime: 0.75    // Minutes per average request
+            maxThreads: 1          // Concurrent inference threads
         }
     },
     large: {
@@ -46,8 +44,7 @@ export const defaultConfigs = {
         performance: {
             vramRequired: 40,      // GB
             powerConsumption: 800, // Watts
-            maxThreads: 1,         // Concurrent inference threads
-            inferenceTime: 1.0     // Minutes per average request
+            maxThreads: 1          // Concurrent inference threads
         }
     },
     server: {
@@ -62,8 +59,7 @@ export const defaultConfigs = {
         performance: {
             vramRequired: 80,       // GB total
             powerConsumption: 1500, // Watts
-            maxThreads: 4,          // Concurrent inference threads
-            inferenceTime: 0.8      // Minutes per average request
+            maxThreads: 4           // Concurrent inference threads
         }
     }
 };

@@ -14,7 +14,7 @@ const preCalculatedResults = {
   "profitability": {
     "monthly_profit": -1206.2444444444445,
     "profit_margin": -69.80581275720165,
-    "break_even_time_months": null,
+    "break_even_time_months": 62.91842301016613,
     "roi": -42.78305418719212
   },
   "price_frontier": {
@@ -163,132 +163,131 @@ const preCalculatedResults = {
     ],
     "cumulative_profit": [
       -101500,
-      -101500,
-      -102706.24444444444,
-      -103912.48888888888,
-      -105118.73333333332,
-      -106324.97777777776,
-      -107531.2222222222,
-      -108737.46666666665,
-      -109943.71111111109,
-      -111149.95555555553,
-      -112356.19999999997,
-      -113562.44444444441,
-      -114768.68888888885,
-      -115974.93333333329,
-      -117181.17777777773,
-      -118387.42222222217,
-      -119593.66666666661,
-      -120799.91111111105,
-      -122006.1555555555,
-      -123212.39999999994,
-      -124418.64444444438,
-      -125624.88888888882,
-      -126831.13333333326,
-      -128037.3777777777,
-      -129243.62222222214,
-      -130449.86666666658,
-      -131656.11111111104,
-      -132862.3555555555,
-      -134068.59999999995,
-      -135274.8444444444,
-      -136481.08888888886,
-      -137687.3333333333,
-      -138893.57777777777,
-      -140099.82222222222,
-      -141306.06666666668,
-      -142512.31111111114,
-      -143718.5555555556,
-      -246424.80000000005,
-      -247631.0444444445,
-      -248837.28888888896,
-      -250043.5333333334,
-      -251249.77777777787,
-      -252456.02222222232,
-      -253662.26666666678,
-      -254868.51111111123,
-      -256074.7555555557,
-      -257281.00000000015,
-      -258487.2444444446,
-      -259693.48888888906,
-      -260899.7333333335,
-      -262105.97777777797,
-      -263312.2222222224,
-      -264518.46666666685,
-      -265724.7111111113,
-      -266930.9555555557,
-      -268137.2000000001,
-      -269343.44444444455,
-      -270549.688888889,
-      -271755.9333333334,
-      -272962.17777777783,
-      -274168.42222222226
+      -99886.8,
+      -98273.6,
+      -96660.40000000001,
+      -95047.20000000001,
+      -93434.00000000001,
+      -91820.80000000002,
+      -90207.60000000002,
+      -88594.40000000002,
+      -86981.20000000003,
+      -85368.00000000003,
+      -83754.80000000003,
+      -82141.60000000003,
+      -80528.40000000004,
+      -78915.20000000004,
+      -77302.00000000004,
+      -75688.80000000005,
+      -74075.60000000005,
+      -72462.40000000005,
+      -70849.20000000006,
+      -69236.00000000006,
+      -67622.80000000006,
+      -66009.60000000006,
+      -64396.40000000007,
+      -62783.20000000007,
+      -61170.00000000007,
+      -59556.800000000076,
+      -57943.60000000008,
+      -56330.40000000008,
+      -54717.200000000084,
+      -53104.00000000009,
+      -51490.80000000009,
+      -49877.60000000009,
+      -48264.400000000096,
+      -46651.2000000001,
+      -45038.0000000001,
+      -43424.800000000105,
+      -143311.6000000001,
+      -141698.40000000008,
+      -140085.20000000007,
+      -138472.00000000006,
+      -136858.80000000005,
+      -135245.60000000003,
+      -133632.40000000002,
+      -132019.2,
+      -130406.00000000001,
+      -128792.80000000002,
+      -127179.60000000002,
+      -125566.40000000002,
+      -123953.20000000003,
+      -122340.00000000003,
+      -120726.80000000003,
+      -119113.60000000003,
+      -117500.40000000004,
+      -115887.20000000004,
+      -114274.00000000004,
+      -112660.80000000005,
+      -111047.60000000005,
+      -109434.40000000005,
+      -107821.20000000006,
+      -106208.00000000006
     ],
     "cumulative_cost": [
       101500,
-      101500,
-      104434.24444444444,
-      107368.48888888888,
-      110302.73333333332,
-      113236.97777777776,
-      116171.2222222222,
-      119105.46666666665,
-      122039.71111111109,
-      124973.95555555553,
-      127908.19999999997,
-      130842.44444444441,
-      133776.68888888886,
-      136710.93333333332,
-      139645.17777777778,
-      142579.42222222223,
-      145513.6666666667,
-      148447.91111111114,
-      151382.1555555556,
-      154316.40000000005,
-      157250.6444444445,
-      160184.88888888896,
-      163119.13333333342,
-      166053.37777777787,
-      168987.62222222233,
-      171921.86666666679,
-      174856.11111111124,
-      177790.3555555557,
-      180724.60000000015,
-      183658.8444444446,
-      186593.08888888906,
-      189527.33333333352,
-      192461.57777777797,
-      195395.82222222243,
-      198330.06666666688,
-      201264.31111111134,
-      204198.5555555558,
-      308632.8000000003,
-      311567.0444444447,
-      314501.28888888913,
-      317435.53333333356,
-      320369.777777778,
-      323304.0222222224,
-      326238.26666666684,
-      329172.51111111126,
-      332106.7555555557,
-      335041.0000000001,
-      337975.24444444454,
-      340909.48888888897,
-      343843.7333333334,
-      346777.9777777778,
-      349712.22222222225,
-      352646.4666666667,
-      355580.7111111111,
-      358514.9555555555,
-      361449.19999999995,
-      364383.4444444444,
-      367317.6888888888,
-      370251.93333333323,
-      373186.17777777766,
-      376120.4222222221
+      101614.8,
+      101729.6,
+      101844.40000000001,
+      101959.20000000001,
+      102074.00000000001,
+      102188.80000000002,
+      102303.60000000002,
+      102418.40000000002,
+      102533.20000000003,
+      102648.00000000003,
+      102762.80000000003,
+      102877.60000000003,
+      102992.40000000004,
+      103107.20000000004,
+      103222.00000000004,
+      103336.80000000005,
+      103451.60000000005,
+      103566.40000000005,
+      103681.20000000006,
+      103796.00000000006,
+      103910.80000000006,
+      104025.60000000006,
+      104140.40000000007,
+      104255.20000000007,
+      104370.00000000007,
+      104484.80000000008,
+      104599.60000000008,
+      104714.40000000008,
+      104829.20000000008,
+      104944.00000000009,
+      105058.80000000009,
+      105173.6000000001,
+      105288.4000000001,
+      105403.2000000001,
+      105518.0000000001,
+      105632.8000000001,
+      207247.6000000001,
+      207362.40000000008,
+      207477.20000000007,
+      207592.00000000006,
+      207706.80000000005,
+      207821.60000000003,
+      207936.40000000002,
+      208051.2,
+      208166.0,
+      208280.8,
+      208395.59999999998,
+      208510.39999999997,
+      208625.19999999995,
+      208739.99999999994,
+      208854.79999999993,
+      208969.59999999992,
+      209084.3999999999,
+      209199.1999999999,
+      209313.99999999988,
+      209428.79999999987,
+      209543.59999999986,
+      209658.39999999985,
+      209773.19999999984,
+      209887.99999999983
     ],
     "cumulative_revenue": [
-      0,
       0,
       1728.0,
       3456.0,
@@ -348,7 +347,8 @@ const preCalculatedResults = {
       96768.0,
       98496.0,
       100224.0,
-      101952.0
+      101952.0,
+      103680.0
     ]
   },
   "gpu_thread_data": {
@@ -375,33 +375,33 @@ const preCalculatedResults = {
     "max_threads_by_model": {
       "NVIDIA RTX 5090": [
         1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
       ],
       "NVIDIA RTX 5080": [
         1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
       ],
       "NVIDIA H100": [
         5,
         3,
         2,
         1,
-        1,
-        1,
-        1,
-        1
+        0,
+        0,
+        0,
+        0
       ],
       "NVIDIA H200 (SXM)": [
         10,
@@ -410,8 +410,8 @@ const preCalculatedResults = {
         2,
         1,
         1,
-        1,
-        1
+        0,
+        0
       ],
       "NVIDIA GB200 (Blackwell)": [
         13,
@@ -420,8 +420,8 @@ const preCalculatedResults = {
         3,
         1,
         1,
-        1,
-        1
+        0,
+        0
       ]
     }
   },
@@ -452,14 +452,19 @@ function loadPreCalculatedResults() {
     document.getElementById('breakeven-time').textContent = Number.isFinite(breakEvenTime)
         ? Math.floor(breakEvenTime) + ' months'
         : 'Never';
-    animateCounter('lifetime-roi', 0, preCalculatedResults.profitability.roi);
+    const lifetimeRoi = preCalculatedResults.profitability.roi;
+    const lifetimeRoiAvailable = Number.isFinite(lifetimeRoi);
+    document.getElementById('lifetime-roi').hidden = !lifetimeRoiAvailable;
+    document.getElementById('lifetime-roi-unavailable').hidden = lifetimeRoiAvailable;
+    if (lifetimeRoiAvailable) {
+        animateCounter('lifetime-roi', 0, lifetimeRoi);
+    }
     
     // Set form values to match the calculation parameters
     document.getElementById('charge-per-minute').value = 0.02;
     document.getElementById('utilization-rate').value = 12;
     document.getElementById('concurrent-threads').value = 4;
     document.getElementById('llm-size').value = 70;
-    document.getElementById('inference-time').value = 1.0;
     document.getElementById('vram-required').value = 40;
     document.getElementById('gpu-cost').value = 3000;
     document.getElementById('cpu-cost').value = 500;
@@ -479,18 +484,26 @@ function loadPreCalculatedResults() {
     document.getElementById('roi-threads').value = 4;
     
     const roi = preCalculatedResults.profitability.roi;
-    document.getElementById('roi-value').textContent = roi.toFixed(1);
-    document.getElementById('roi-breakeven').textContent = 'Never';
+    const roiAvailable = Number.isFinite(roi);
+    document.getElementById('roi-reading').hidden = !roiAvailable;
+    document.getElementById('roi-unavailable').hidden = roiAvailable;
+    document.getElementById('roi-breakeven').textContent = '5 years, 2 months';
     
     // Set ROI meter fill with animation
     const roiMeterFill = document.getElementById('roi-meter-fill');
-    const roiPercentage = Math.min(Math.max(roi / 200, 0), 1) * 100;
-    roiMeterFill.style.backgroundColor = roi > 0 ? '#4CAF50' : '#F44336';
-    
-    // Animate the ROI meter fill
-    setTimeout(() => {
-        roiMeterFill.style.width = roiPercentage + '%';
-    }, 300);
+    if (roiAvailable) {
+        document.getElementById('roi-value').textContent = roi.toFixed(1);
+        const roiPercentage = Math.min(Math.max(roi / 200, 0), 1) * 100;
+        roiMeterFill.style.backgroundColor = roi > 0 ? '#4CAF50' : '#F44336';
+        
+        // Animate the ROI meter fill
+        setTimeout(() => {
+            roiMeterFill.style.width = roiPercentage + '%';
+        }, 300);
+    } else {
+        roiMeterFill.style.width = '0%';
+        roiMeterFill.style.backgroundColor = '';
+    }
     
     // Display GPU model and VRAM constraints info
     if (preCalculatedResults.selected_gpu_model) {
@@ -589,8 +602,7 @@ function loadChartImages() {
     const chartImageMap = {
         'profit-chart': 'visualizations/profit_over_time.png',
         'cost-breakdown-chart': 'visualizations/cost_breakdown.png',
-        'price-frontier-chart': 'visualizations/price_frontier.png',
-        'profitability-heatmap': 'visualizations/heatmap_price_vs_utilization.png'
+        'price-frontier-chart': 'visualizations/price_frontier.png'
     };
     
     // Add new GPU-related chart images to the map
@@ -651,53 +663,6 @@ function loadChartImages() {
             resultsPanel.appendChild(card);
         });
     }
-    
-    // Set up heatmap controls with enhanced behavior
-    const generateHeatmapBtn = document.getElementById('generate-heatmap');
-    const xAxisSelect = document.getElementById('heatmap-x-axis');
-    const yAxisSelect = document.getElementById('heatmap-y-axis');
-    
-    if (generateHeatmapBtn && xAxisSelect && yAxisSelect) {
-        generateHeatmapBtn.addEventListener('click', function() {
-            const xAxis = xAxisSelect.value;
-            const yAxis = yAxisSelect.value;
-            
-            // Prevent same axis selection
-            if (xAxis === yAxis) {
-                alert('Please select different parameters for X and Y axes');
-                return;
-            }
-            
-            // Get the heatmap canvas
-            const heatmapCanvas = document.getElementById('profitability-heatmap');
-            if (!heatmapCanvas) return;
-            
-            // Add loading indicator
-            const loadingIndicator = document.getElementById('heatmap-loading-indicator');
-            if (loadingIndicator) loadingIndicator.style.display = 'block';
-            
-            // Add fade-out effect to current image
-            const currentImg = heatmapCanvas.parentNode.querySelector('img');
-            if (currentImg) {
-                currentImg.style.opacity = '0.3';
-            }
-            
-            // Load the appropriate pre-generated heatmap with a small delay for visual effect
-            setTimeout(() => {
-                replaceCanvasWithImage(heatmapCanvas, `visualizations/heatmap_${yAxis}_vs_${xAxis}.png`);
-                
-                // Hide loading indicator
-                if (loadingIndicator) loadingIndicator.style.display = 'none';
-                
-                // Apply fade-in effect to new image
-                const newImg = heatmapCanvas.parentNode.querySelector('img');
-                if (newImg) {
-                    newImg.style.opacity = '0.3';
-                    setTimeout(() => { newImg.style.opacity = '1'; }, 50);
-                }
-            }, 500);
-        });
-    }
 }
 
 // Helper function to replace a canvas with an image
@@ -705,7 +670,6 @@ function replaceCanvasWithImage(canvas, imagePath) {
     if (!canvas) return;
     
     const img = new Image();
-    img.src = imagePath;
     img.className = 'pre-generated-chart';
     img.alt = canvas.id.replace('-chart', '').replace('-', ' ');
     
@@ -718,21 +682,21 @@ function replaceCanvasWithImage(canvas, imagePath) {
     
     // Add transition for smooth loading
     img.style.transition = 'opacity 0.3s ease';
-    
-    // Handle error if image doesn't exist
-    img.onerror = function() {
-        console.warn(`Image ${imagePath} not found`);
-        // Keep the canvas if image isn't found
-    };
-    
-    // Apply fade-in effect
     img.style.opacity = '0';
     
-    const parent = canvas.parentNode;
-    parent.replaceChild(img, canvas);
+    // Only replace the canvas once the image has loaded
+    img.onload = function() {
+        const parent = canvas.parentNode;
+        if (!parent) return;
+        parent.replaceChild(img, canvas);
+        setTimeout(() => { img.style.opacity = '1'; }, 50);
+    };
     
-    // Trigger fade-in
-    setTimeout(() => { img.style.opacity = '1'; }, 50);
+    img.onerror = function() {
+        console.warn(`Image ${imagePath} not found; keeping the interactive chart`);
+    };
+    
+    img.src = imagePath;
 }
 
 // Helper function to check if a file exists (for animations)
@@ -874,48 +838,4 @@ document.addEventListener('DOMContentLoaded', function() {
         loadPreCalculatedResults();
         loadChartImages();
     }, 300);
-    
-    // Disable the calculate button - we're using pre-calculated results
-    const calculateBtn = document.getElementById('calculate-btn');
-    if (calculateBtn) {
-        calculateBtn.textContent = 'Results Pre-calculated';
-        
-        calculateBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            alert('This demo uses pre-calculated results. Modify run.py parameters and re-run to see different calculations.');
-        });
-    }
-    
-    // Make ROI slider controls work interactively
-    const roiSliders = document.querySelectorAll('.roi-calculator input[type="range"]');
-    roiSliders.forEach(slider => {
-        slider.addEventListener('input', function() {
-            // Update displayed value
-            const valueSpan = document.getElementById(`${this.id}-value`);
-            if (valueSpan) valueSpan.textContent = this.value;
-            
-            // Calculate new ROI (simplified - normally would recalculate properly)
-            const utilizationValue = parseFloat(document.getElementById('roi-utilization').value);
-            const priceValue = parseFloat(document.getElementById('roi-price').value);
-            const threadsValue = parseFloat(document.getElementById('roi-threads').value);
-            
-            // For demo purposes, simulate ROI change based on sliders
-            // In a real implementation, this would recalculate properly
-            const baseRoi = preCalculatedResults.profitability.roi;
-            const utilizationFactor = utilizationValue / 12;
-            const priceFactor = priceValue / 0.02;
-            const threadsFactor = threadsValue / 4;
-            
-            const estimatedRoi = baseRoi * utilizationFactor * priceFactor * threadsFactor;
-            
-            // Update ROI display
-            document.getElementById('roi-value').textContent = estimatedRoi.toFixed(1);
-            
-            // Update meter
-            const roiMeterFill = document.getElementById('roi-meter-fill');
-            const roiPercentage = Math.min(Math.max(estimatedRoi / 200, 0), 1) * 100;
-            roiMeterFill.style.width = roiPercentage + '%';
-            roiMeterFill.style.backgroundColor = estimatedRoi > 0 ? '#4CAF50' : '#F44336';
-        });
-    });
 });

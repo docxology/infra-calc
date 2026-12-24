@@ -32,13 +32,36 @@ test('zero purchase cost leaves profitability and payback available but has no R
     }
 });
 
-test('positive purchase cost retains the percentage and original payback', () => {
+test('positive purchase cost retains the percentage and uses cash-flow payback', () => {
     const result = calculateAll({ ...scenario, gpuCost: 300 }).profitability;
     assert.equal(result.monthlyProfit, 125);
-    assert.equal(result.breakEvenTimeMonths, 2.4);
+    assert.equal(result.breakEvenTimeMonths, 2);
     assert.equal(result.roi, 500);
     assert.equal(formatRoi(result.roi), '500.00%');
     assert.equal(formatRoi(calculateProfitability(30, 30, 300, 1).roi), '0.00%');
+});
+
+test('payback and cumulative profit use cash flow without double-counting hardware', () => {
+    const result = calculateAll({
+        chargePerMinute: 200 / (12 * 60 * 30),
+        dailyUtilization: 12,
+        concurrentThreads: 1,
+        gpuCost: 1200,
+        cpuCost: 0,
+        ramCost: 0,
+        otherHardwareCost: 0,
+        hardwareLifespan: 1,
+        electricityCost: 0,
+        powerConsumption: 0,
+        maintenanceCost: 0
+    });
+
+    assert.ok(Math.abs(result.profitability.breakEvenTimeMonths - 6) < 1e-8);
+    assert.ok(Math.abs(result.profitability.roi - 100) < 1e-8);
+    assert.ok(Math.abs(result.profitOverTime.cumulativeProfit[0] + 1200) < 1e-8);
+    assert.ok(Math.abs(result.profitOverTime.cumulativeProfit[1] + 1000) < 1e-8);
+    assert.ok(Math.abs(result.profitOverTime.cumulativeProfit[6]) < 1e-8);
+    assert.ok(Math.abs(result.profitOverTime.cumulativeProfit[12] - 1200) < 1e-8);
 });
 
 test('zero-cost heatmap points keep their profit and display ROI as unavailable', () => {

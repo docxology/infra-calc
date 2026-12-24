@@ -6,7 +6,8 @@ minutes as the revenue unit and applies the energy price only during the
 configured hours. The memory model uses available VRAM and a per-instance
 requirement, independent of scheduling, prompt length and measured latency.
 
-The break-even estimate divides the purchase price by the positive monthly
-result, which already includes depreciation. The cumulative view also
-charges purchases at the relevant timeline points. These displayed model
-conventions need distinct cash-flow assumptions for a deployment forecast.
+The break-even estimate divides the purchase price by positive operating cash
+flow, which excludes depreciation and charges the purchase once. The monthly
+result still includes depreciation, and the cumulative view charges purchases
+and replacements at the relevant timeline points. These accounting and
+cash-flow conventions are separate from the deployment forecast assumptions.

@@ -18,7 +18,6 @@ const defaultValues = {
     dailyUtilization: 12,
     concurrentThreads: 4,
     llmSize: 70,
-    inferenceTime: 1,
     vramRequired: 40,
     gpuCost: 3000,
     cpuCost: 500,
@@ -40,7 +39,6 @@ function getInputValues() {
         dailyUtilization: parseFloat(document.getElementById('utilization-rate').value),
         concurrentThreads: parseInt(document.getElementById('concurrent-threads').value),
         llmSize: parseInt(document.getElementById('llm-size').value),
-        inferenceTime: parseFloat(document.getElementById('inference-time').value),
         vramRequired: parseInt(document.getElementById('vram-required').value),
         gpuCost: parseFloat(document.getElementById('gpu-cost').value),
         cpuCost: parseFloat(document.getElementById('cpu-cost').value),
@@ -62,7 +60,6 @@ function setInputValues(values) {
     document.getElementById('utilization-rate').value = values.dailyUtilization;
     document.getElementById('concurrent-threads').value = values.concurrentThreads;
     document.getElementById('llm-size').value = values.llmSize;
-    document.getElementById('inference-time').value = values.inferenceTime;
     document.getElementById('vram-required').value = values.vramRequired;
     document.getElementById('gpu-cost').value = values.gpuCost;
     document.getElementById('cpu-cost').value = values.cpuCost;
@@ -117,8 +114,7 @@ function applyHardwareConfig(configKey) {
         otherHardwareCost: config.hardwareCosts.other,
         powerConsumption: config.performance.powerConsumption,
         vramRequired: config.performance.vramRequired,
-        concurrentThreads: config.performance.maxThreads,
-        inferenceTime: config.performance.inferenceTime
+        concurrentThreads: config.performance.maxThreads
     };
     
     // Update the form
