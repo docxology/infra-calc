@@ -52,11 +52,11 @@ Run the serialization tests from the repository root after the locked setup.
 uv run --locked python -m unittest discover -s tests -v
 ```
 
-The tests check that each minimum-price point has no finite payback, that
-reports preserve finite payback values and write `null` for unavailable
-payback or ROI, that infeasible GPU memory reports zero capacity, that
-payback and cumulative profit use cash flow, and that serialization rejects
-unexpected non-finite values.
+The tests check that frontier minimum-price points reuse the shared cash-flow
+calculation, that reports preserve finite payback values and write `null` for
+unavailable payback or ROI, that infeasible GPU memory reports zero capacity,
+that payback uses cash flow and stops at replacement boundaries, and that
+serialization rejects unexpected non-finite values.
 
 The same two suites run in GitHub Actions on pull requests and pushes to
 `main` (`.github/workflows/ci.yml`), using the locked Python environment and

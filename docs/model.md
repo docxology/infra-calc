@@ -12,7 +12,7 @@ electricity price per kilowatt-hour and monthly maintenance.
 | Monthly electricity cost | Power in kilowatts × hours per day × electricity price × 30 |
 | Monthly cost | Hardware expense + electricity + maintenance |
 | Monthly profit | Revenue less monthly cost |
-| Break-even estimate | Purchase cost divided by positive operating cash flow (revenue less electricity and maintenance) |
+| Break-even estimate | Purchase cost divided by positive operating cash flow (revenue less electricity and maintenance), reported only when recovered within one hardware lifespan |
 | Lifespan ROI | Monthly profit × lifespan in months divided by purchase cost, shown as a percentage |
 
 The Python GPU scenarios replace the GPU purchase price and power input with
@@ -33,10 +33,12 @@ profit plot use cash flow instead: the purchase and any replacements are
 charged once at their timeline points, and each month's balance includes that
 month's revenue less electricity and maintenance. The selected scenario's
 `profitability.break_even_time_months` is a number in months when operating
-cash flow is positive and `null` when no finite payback exists. Each
-minimum-price point covers exactly the modeled monthly cost at its daily
-utilization. Monthly profit at that price is zero, so all 24 entries in the
-generated report's `price_frontier.break_even_times` are `null`.
+cash flow recovers the purchase within one hardware lifespan and `null`
+otherwise; a purchase whose first payback falls after a replacement boundary is
+not reported as recovered. Each minimum-price point covers exactly the modeled
+monthly cost at its daily utilization, so its operating cash flow equals
+depreciation and its frontier payback equals the hardware lifespan when
+capacity is positive. Frontier points with zero usable threads report `null`.
 The heatmap sweep uses generic default costs and varies the plotted inputs directly.
 The dashboard models billed minutes rather than measured token throughput.
 Idle power, workload latency, model loading and system-specific memory

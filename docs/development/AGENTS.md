@@ -6,6 +6,4 @@ and [browser calculator](../../js/calculator.js). Name the scenario used to
 verify a change and follow the [source and generated files guide](../source-tree.md)
 when refreshing charts or browser data.
 
-The [backlog](backlog.md) records review findings and their original evidence.
-Check open items against current source before relying on line references or
-using an old probe.
+The [backlog](backlog.md) is a historical snapshot of review findings and their original evidence. Check any reference against current source before relying on a line number or an old probe.

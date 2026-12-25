@@ -109,18 +109,28 @@ export function calculateProfitability(monthlyRevenue, monthlyCost, hardwareCost
     const profitMargin = monthlyRevenue > 0 ? (monthlyProfit / monthlyRevenue) * 100 : 0;
     
     // Cash flow excludes depreciation; the purchase is charged once at month zero
+    const lifespanMonths = hardwareLifespan * 12;
     if (operatingCost === null) {
-        const lifespanMonths = hardwareLifespan * 12;
         const hardwareDepreciation = lifespanMonths > 0 ? hardwareCost / lifespanMonths : 0;
         operatingCost = monthlyCost - hardwareDepreciation;
     }
     const monthlyCashFlow = monthlyRevenue - operatingCost;
     
-    // Calculate break-even time in months from operating cash flow
-    const breakEvenTimeMonths = monthlyCashFlow > 0 ? hardwareCost / monthlyCashFlow : Infinity;
+    // A replacement is charged at each lifespan boundary, so the purchase is only
+    // recovered when the first payback falls within one hardware lifespan
+    let breakEvenTimeMonths = Infinity;
+    if (monthlyCashFlow > 0) {
+        if (hardwareCost <= 0) {
+            breakEvenTimeMonths = 0;
+        } else {
+            const firstPurchasePayback = hardwareCost / monthlyCashFlow;
+            if (lifespanMonths > 0 && firstPurchasePayback <= lifespanMonths + 1e-9) {
+                breakEvenTimeMonths = firstPurchasePayback;
+            }
+        }
+    }
     
     // Calculate ROI over hardware lifespan
-    const lifespanMonths = hardwareLifespan * 12;
     const lifetimeProfit = monthlyProfit * lifespanMonths;
     const roi = hardwareCost === 0 ? null : (lifetimeProfit / hardwareCost) * 100;
     
@@ -157,7 +167,7 @@ export function calculateMinimumCharge(params) {
  * @returns {Array} Array of data points for price frontier chart
  */
 export function generatePriceFrontierData(params) {
-    const { costs, concurrentThreads } = params;
+    const { costs, concurrentThreads, hardwareCost, hardwareLifespan } = params;
 
     const utilizationRates = [];
     const minPrices = [];
@@ -177,13 +187,25 @@ export function generatePriceFrontierData(params) {
         // Minutes per month at this utilization
         const minutesPerMonth = hours * 60 * 30 * concurrentThreads;
         
-        // Minimum price per minute
-        const minPrice = adjustedCost / minutesPerMonth;
+        let minPrice = null;
+        let breakEvenTime = Infinity;
+        if (concurrentThreads > 0 && minutesPerMonth > 0) {
+            // Minimum price per minute
+            minPrice = adjustedCost / minutesPerMonth;
+            // At the minimum price revenue equals total monthly cost; reuse the
+            // shared cash-flow calculation so frontier payback matches the summary
+            breakEvenTime = calculateProfitability(
+                minPrice * minutesPerMonth,
+                adjustedCost,
+                hardwareCost,
+                hardwareLifespan,
+                adjustedElectricityCost + costs.maintenanceCost
+            ).breakEvenTimeMonths;
+        }
         
         utilizationRates.push(hours);
         minPrices.push(minPrice);
-        // At the minimum price revenue equals cost, leaving no profit for payback.
-        breakEvenTimes.push(Infinity);
+        breakEvenTimes.push(breakEvenTime);
     }
     
     return {
