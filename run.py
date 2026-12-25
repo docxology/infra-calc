@@ -91,6 +91,18 @@ def calculate_max_concurrent_threads(gpu_memory_gb, vram_required_per_model):
     
     return int(gpu_memory_gb / vram_required_per_model)
 
+def resolve_scenario_params(params, gpu_model=None):
+    """Return effective parameters, applying a selected GPU row's cost, power and capacity."""
+    scenario_params = params.copy()
+    if gpu_model:
+        max_threads = calculate_max_concurrent_threads(
+            gpu_model["memory_gb"], params["vram_required"]
+        )
+        scenario_params["concurrent_threads"] = min(params["concurrent_threads"], max_threads)
+        scenario_params["gpu_cost"] = gpu_model["cost"]
+        scenario_params["power_consumption"] = gpu_model["power_w"]
+    return scenario_params
+
 def calculate_hardware_depreciation(hardware_cost, lifespan_years):
     """Calculate monthly hardware depreciation cost"""
     lifespan_months = lifespan_years * 12
@@ -147,17 +159,28 @@ def calculate_profitability(monthly_revenue, monthly_cost, hardware_cost, hardwa
     profit_margin = (monthly_profit / monthly_revenue) * 100 if monthly_revenue > 0 else 0
     
     # Cash flow excludes depreciation; the purchase is charged once at month zero
+    lifespan_months = hardware_lifespan * 12
     if operating_cost is None:
-        lifespan_months = hardware_lifespan * 12
         hardware_depreciation = hardware_cost / lifespan_months if lifespan_months > 0 else 0.0
         operating_cost = monthly_cost - hardware_depreciation
     monthly_cash_flow = monthly_revenue - operating_cost
     
-    # Calculate break-even time in months from operating cash flow
-    break_even_time_months = hardware_cost / monthly_cash_flow if monthly_cash_flow > 0 else float('inf')
+    # A replacement is charged at each lifespan boundary, so the purchase is only
+    # recovered when the first payback falls within one hardware lifespan
+    if monthly_cash_flow > 0:
+        if hardware_cost <= 0:
+            break_even_time_months = 0
+        else:
+            first_purchase_payback = hardware_cost / monthly_cash_flow
+            break_even_time_months = (
+                first_purchase_payback
+                if lifespan_months > 0 and first_purchase_payback <= lifespan_months + 1e-9
+                else float('inf')
+            )
+    else:
+        break_even_time_months = float('inf')
     
     # Calculate ROI over hardware lifespan
-    lifespan_months = hardware_lifespan * 12
     lifetime_profit = monthly_profit * lifespan_months
     roi = None if hardware_cost == 0 else (lifetime_profit / hardware_cost) * 100
     
@@ -220,13 +243,22 @@ def generate_price_frontier_data(params, costs, gpu_model=None):
         # Minimum price per minute
         if constrained_threads > 0 and minutes_per_month > 0:
             min_price = adjusted_cost / minutes_per_month
+            # At the minimum price revenue equals total monthly cost; reuse the
+            # shared cash-flow calculation so frontier payback matches the summary
+            break_even_time = calculate_profitability(
+                min_price * minutes_per_month,
+                adjusted_cost,
+                costs["total_hardware_cost"],
+                params["hardware_lifespan"],
+                operating_cost=adjusted_electricity_cost + costs["maintenance_cost"],
+            )["break_even_time_months"]
         else:
             min_price = None
+            break_even_time = float("inf")
         
         utilization_rates.append(hours)
         min_prices.append(min_price)
-        # At the minimum price revenue equals cost, leaving no profit for payback.
-        break_even_times.append(float("inf"))
+        break_even_times.append(break_even_time)
     
     return {
         "utilization_rates": utilization_rates,
@@ -373,22 +405,8 @@ def create_visualizations(params, selected_gpu_model=None):
 
     # Use the selected GPU model if provided
     gpu_model = selected_gpu_model
-    
-    # If a GPU model is selected, update related parameters
-    constrained_threads = params["concurrent_threads"]
-    if gpu_model:
-        # Apply VRAM constraint to concurrent threads
-        max_threads = calculate_max_concurrent_threads(gpu_model["memory_gb"], params["vram_required"])
-        constrained_threads = min(params["concurrent_threads"], max_threads)
-        
-        # Update power consumption for accurate electricity cost calculation
-        power_consumption = gpu_model["power_w"]
-    else:
-        power_consumption = params["power_consumption"]
-    
-    # Create a copy of params with constrained threads
-    adjusted_params = params.copy()
-    adjusted_params["concurrent_threads"] = constrained_threads
+    adjusted_params = resolve_scenario_params(params, gpu_model)
+    constrained_threads = adjusted_params["concurrent_threads"]
     
     # Calculate core metrics
     monthly_revenue = calculate_monthly_revenue(
@@ -1737,8 +1755,9 @@ def main():
     print("Generating visualizations with selected GPU model...")
     
     try:
-        # Calculate results with default parameters and selected GPU
-        results = create_visualizations(DEFAULT_PARAMS, selected_gpu)
+        # Calculate results with the effective GPU scenario parameters
+        scenario_params = resolve_scenario_params(DEFAULT_PARAMS, selected_gpu)
+        results = create_visualizations(scenario_params, selected_gpu)
         
         # Format and display key results
         monthly_revenue = results["monthly_revenue"]
@@ -1829,7 +1848,7 @@ def main():
         
         # Generate HTML and JS with pre-calculated results
         print("\nGenerating web interface with pre-calculated results...")
-        html_generator = ResultHTMLGenerator(results, DEFAULT_PARAMS)
+        html_generator = ResultHTMLGenerator(results, scenario_params)
         html_generator.generate_results_js()
         if html_generator.modify_index_html():
             print("✓ Updated index.html to include pre-calculated results")

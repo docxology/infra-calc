@@ -274,7 +274,9 @@ export function createPriceFrontierChart(canvasId, data, currentPrice) {
                     callbacks: {
                         label: function(context) {
                             if (context.datasetIndex === 0) {
-                                const price = formatCurrency(context.raw);
+                                const price = context.raw === null
+                                    ? 'Unavailable'
+                                    : formatCurrency(context.raw);
                                 const breakEvenTime = formatTime(breakEvenTimes[context.dataIndex]);
                                 return [
                                     `Minimum price: ${price}/minute`,

@@ -11,7 +11,7 @@ usage, GPU and cost assumptions.
 | [Source and generated files](source-tree.md) | File roles for the browser, generator and outputs |
 | [Manuscript](manuscript/README.md) | Software methods, worked scenario and evidence |
 | [Render the manuscript](reproduction/manuscript.md) | Clean checkout, chart preparation and pinned Template verification |
-| [Development backlog](development/backlog.md) | Open model and interface work |
+| [Development backlog](development/backlog.md) | Dated review snapshot and verification notes |
 
 The browser entry is [index.html](../index.html) and the generator is [run.py](../run.py).
 Calculation code lives in [js/calculator.js](../js/calculator.js). Generated

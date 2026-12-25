@@ -64,6 +64,70 @@ test('payback and cumulative profit use cash flow without double-counting hardwa
     assert.ok(Math.abs(result.profitOverTime.cumulativeProfit[12] - 1200) < 1e-8);
 });
 
+test('payback is unavailable when recovery takes longer than one hardware lifespan', () => {
+    const withinLifespan = calculateProfitability(100, 0, 1200, 1, 0);
+    const beyondLifespan = calculateProfitability(100, 0, 1800, 1, 0);
+
+    assert.equal(withinLifespan.breakEvenTimeMonths, 12);
+    assert.equal(beyondLifespan.breakEvenTimeMonths, Infinity);
+});
+
+test('price frontier reuses shared cash-flow payback for feasible capacity', () => {
+    const result = calculateAll({
+        chargePerMinute: 0.02,
+        dailyUtilization: 12,
+        concurrentThreads: 2,
+        gpuCost: 33500,
+        cpuCost: 500,
+        ramCost: 300,
+        otherHardwareCost: 700,
+        hardwareLifespan: 3,
+        electricityCost: 0.15,
+        powerConsumption: 700,
+        maintenanceCost: 50
+    });
+
+    assert.equal(result.priceFrontier.minPrices.length, 24);
+    assert.ok(result.priceFrontier.minPrices.every(price => Number.isFinite(price)));
+    for (const months of result.priceFrontier.breakEvenTimes) {
+        assert.ok(Math.abs(months - 36) < 1e-6);
+    }
+
+    const index = 11;
+    const minPrice = result.priceFrontier.minPrices[index];
+    const revenue = minPrice * 12 * 60 * 30 * 2;
+    const operatingCost = result.monthlyCosts.electricityCostMonthly + 50;
+    const summary = calculateProfitability(
+        revenue,
+        result.monthlyCosts.totalMonthlyCost,
+        result.hardwareCost,
+        3,
+        operatingCost
+    );
+    assert.ok(
+        Math.abs(result.priceFrontier.breakEvenTimes[index] - summary.breakEvenTimeMonths) < 1e-9
+    );
+});
+
+test('price frontier reports unavailable payback when no thread fits', () => {
+    const result = calculateAll({
+        chargePerMinute: 0.02,
+        dailyUtilization: 12,
+        concurrentThreads: 0,
+        gpuCost: 33500,
+        cpuCost: 500,
+        ramCost: 300,
+        otherHardwareCost: 700,
+        hardwareLifespan: 3,
+        electricityCost: 0.15,
+        powerConsumption: 700,
+        maintenanceCost: 50
+    });
+
+    assert.ok(result.priceFrontier.minPrices.every(price => price === null));
+    assert.ok(result.priceFrontier.breakEvenTimes.every(months => months === Infinity));
+});
+
 test('zero-cost heatmap points keep their profit and display ROI as unavailable', () => {
     const { data } = generateHeatmapData(scenario, 'utilization', 'price');
     assert.ok(data.length > 0);

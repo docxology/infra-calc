@@ -1,16 +1,19 @@
 import json
+import re
 import unittest
 from pathlib import Path
 
 from run import (
     DEFAULT_PARAMS,
     DEFAULT_GPU_MODEL,
+    GPU_MODELS,
     calculate_max_concurrent_threads,
     calculate_monthly_costs,
     calculate_monthly_revenue,
     calculate_profitability,
     generate_price_frontier_data,
     generate_profit_over_time_data,
+    resolve_scenario_params,
     serialize_results,
 )
 
@@ -60,12 +63,79 @@ class CalculationModelTests(unittest.TestCase):
         self.assertAlmostEqual(series["cumulative_profit"][6], 0)
         self.assertAlmostEqual(series["cumulative_profit"][12], 1200)
 
+    def test_payback_stops_at_the_replacement_boundary(self):
+        within_lifespan = calculate_profitability(
+            100, 0, 1200, 1, operating_cost=0
+        )
+        beyond_lifespan = calculate_profitability(
+            100, 0, 1800, 1, operating_cost=0
+        )
+
+        self.assertAlmostEqual(within_lifespan["break_even_time_months"], 12)
+        self.assertEqual(beyond_lifespan["break_even_time_months"], float("inf"))
+
+    def test_resolve_scenario_params_applies_gpu_row(self):
+        gpu = GPU_MODELS[2]  # H100
+        scenario = resolve_scenario_params(DEFAULT_PARAMS, gpu)
+
+        self.assertEqual(scenario["gpu_cost"], gpu["cost"])
+        self.assertEqual(scenario["power_consumption"], gpu["power_w"])
+        self.assertEqual(scenario["concurrent_threads"], 2)
+
+    def test_bundled_gpu_scenarios_do_not_claim_unrecoverable_payback(self):
+        for gpu in (GPU_MODELS[2], GPU_MODELS[4]):
+            with self.subTest(gpu=gpu["name"]):
+                scenario = resolve_scenario_params(DEFAULT_PARAMS, gpu)
+                costs = calculate_monthly_costs(scenario, gpu)
+                revenue = calculate_monthly_revenue(
+                    scenario["charge_per_minute"],
+                    scenario["utilization_rate"],
+                    scenario["concurrent_threads"],
+                )
+                profitability = calculate_profitability(
+                    revenue,
+                    costs["total_monthly_cost"],
+                    costs["total_hardware_cost"],
+                    scenario["hardware_lifespan"],
+                    operating_cost=costs["electricity_cost_monthly"] + costs["maintenance_cost"],
+                )
+                self.assertEqual(profitability["break_even_time_months"], float("inf"))
+
 
 class ResultsSerializationTests(unittest.TestCase):
-    def test_minimum_prices_have_no_finite_payback(self):
+    def test_zero_capacity_frontier_has_no_finite_payback(self):
         costs = calculate_monthly_costs(DEFAULT_PARAMS, DEFAULT_GPU_MODEL)
         frontier = generate_price_frontier_data(DEFAULT_PARAMS, costs, DEFAULT_GPU_MODEL)
+        self.assertEqual(frontier["min_prices"], [None] * 24)
         self.assertEqual(frontier["break_even_times"], [float("inf")] * 24)
+
+    def test_feasible_minimum_price_uses_shared_payback(self):
+        gpu = GPU_MODELS[2]  # H100
+        scenario = resolve_scenario_params(DEFAULT_PARAMS, gpu)
+        costs = calculate_monthly_costs(scenario, gpu)
+        frontier = generate_price_frontier_data(scenario, costs, gpu)
+        lifespan_months = scenario["hardware_lifespan"] * 12
+
+        self.assertTrue(all(price is not None for price in frontier["min_prices"]))
+        for months in frontier["break_even_times"]:
+            self.assertAlmostEqual(months, lifespan_months)
+
+        hours = 12
+        index = hours - 1
+        min_price = frontier["min_prices"][index]
+        revenue = min_price * hours * 60 * 30 * scenario["concurrent_threads"]
+        operating_cost = costs["electricity_cost_monthly"] + costs["maintenance_cost"]
+        summary = calculate_profitability(
+            revenue,
+            costs["total_monthly_cost"],
+            costs["total_hardware_cost"],
+            scenario["hardware_lifespan"],
+            operating_cost=operating_cost,
+        )
+        self.assertAlmostEqual(
+            frontier["break_even_times"][index],
+            summary["break_even_time_months"],
+        )
 
     def test_unavailable_payback_is_null_and_finite_payback_stays_numeric(self):
         no_payback = float("inf")
@@ -103,3 +173,39 @@ class GeneratedInterfaceTests(unittest.TestCase):
         html = Path("index.html").read_text(encoding="utf-8")
         self.assertNotIn('id="inference-time"', html)
         self.assertNotIn("inference-time", html)
+
+    def test_generated_form_uses_selected_gpu_scenario(self):
+        report = json.loads(Path("visualizations/results.json").read_text(encoding="utf-8"))
+        script = Path("js/precalculated/results.js").read_text(encoding="utf-8")
+        gpu_cost = report["monthly_costs"]["gpu_cost"]
+        power = report["monthly_costs"]["power_consumption"]
+        threads = report["constrained_threads"]
+
+        self.assertIn(f"document.getElementById('gpu-cost').value = {gpu_cost};", script)
+        self.assertIn(f"document.getElementById('power-consumption').value = {power};", script)
+        self.assertIn(f"document.getElementById('concurrent-threads').value = {threads};", script)
+        self.assertIn(f"document.getElementById('roi-threads').value = {threads};", script)
+
+
+class QuickstartTests(unittest.TestCase):
+    def test_readme_quickstart_selects_a_feasible_gpu(self):
+        readme = Path("README.md").read_text(encoding="utf-8")
+        match = re.search(r"uv run --locked python run\.py(?: --gpu (\d+))?", readme)
+        self.assertIsNotNone(match)
+        gpu_number = int(match.group(1)) if match.group(1) else 1
+        gpu = GPU_MODELS[gpu_number - 1]
+        capacity = calculate_max_concurrent_threads(
+            gpu["memory_gb"], DEFAULT_PARAMS["vram_required"]
+        )
+        self.assertGreater(capacity, 0)
+
+
+class WorkflowPolicyTests(unittest.TestCase):
+    def test_workflow_pins_actions_and_limits_permissions(self):
+        workflow = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
+        self.assertIn("permissions:\n  contents: read", workflow)
+        for line in workflow.splitlines():
+            if "uses:" in line:
+                action = line.split("uses:", 1)[1].strip().split()[0]
+                self.assertRegex(action, r"^[^@]+@[0-9a-f]{40}$", f"unpinned action: {action}")
+        self.assertTrue(Path(".github/dependabot.yml").exists())
