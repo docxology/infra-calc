@@ -1,6 +1,7 @@
 paper:
   title: "Infra-Calc: Scenario Modeling for Local LLM Inference"
   subtitle: "Price, utilization, concurrency and hardware costs"
+  version: "0.1.0"
 authors:
   - name: "Daniel Ari Friedman"
     orcid: "0000-0001-6232-9096"
@@ -14,3 +15,11 @@ metadata:
 keywords: [inference, scenario modeling, hardware economics]
 render:
   formats: {pdf: true, html: true, slides: false, docx: false, epub: false}
+
+files:
+  - 00_abstract.md
+  - 01_design.md
+  - 02_method.md
+  - 03_scenario.md
+  - 04_limits.md
+  - 99_references.md
