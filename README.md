@@ -21,3 +21,7 @@ worked example.
 [Documentation](docs/README.md) · [Model and assumptions](docs/model.md) · [Software manuscript](docs/manuscript/README.md)
 
 [License](LICENSE) · [Citation](CITATION.cff)
+
+## Tests
+
+Run the offline test suite for this repository (see [docs/verification.md](docs/verification.md)).
