@@ -1,20 +1,13 @@
-# Verification — infra-calc
+# Verification record — Infra-Calc
 
-Run these checks from a clean checkout:
+## Local commands
 
 ```bash
-python -m pytest -q
+python -m unittest discover -s tests -v && node --test tests/test_browser_roi.mjs
 ```
 
-| Surface | Verified by |
-| --- | --- |
-| Tests | `python -m pytest -q` |
-| Manuscript sources | files listed in `docs/manuscript/config.yaml` exist, are non-empty, and contain no unresolved placeholders |
-| Documentation | `docs/` pages and local links resolve |
-| Versioning | version `0.1.0` is consistent across metadata files |
+## Expectations
 
-## Expected results
-
-Tests pass and the repository satisfies the required checks of
-`docs/repository-standard.md`. Record exact command output when changing
-results, figures, or manuscript claims.
+- Run the commands above on the exact commit under review.
+- Record exact commands and results in PR descriptions and [CHANGELOG.md](../CHANGELOG.md).
+- Keep documentation links valid and release metadata consistent across `pyproject.toml`/`package.json`, `CITATION.cff`, `CHANGELOG.md` and `codemeta.json`.

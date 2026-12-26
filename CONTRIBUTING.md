@@ -1,8 +1,15 @@
-# Contributing to infra-calc
+# Contributing to Infra-Calc
 
-1. Read [AGENTS.md](AGENTS.md) and [docs/repository-standard.md](docs/repository-standard.md).
-2. Create a focused branch from `main`.
-3. Keep code, docs, manuscript, tests, and `CHANGELOG.md` in sync.
-4. Run the local checks in [docs/verification.md](docs/verification.md).
-5. Open a pull request with problem, change, and validation evidence. Required
-   CI checks must pass; do not bypass gates.
+## Setup and checks
+
+1. Read the repository [AGENTS.md](AGENTS.md) and [README.md](README.md).
+2. Use the locked development environment documented there.
+3. Run the verification commands in [docs/verification.md](docs/verification.md): `python -m unittest discover -s tests -v && node --test tests/test_browser_roi.mjs`.
+4. Update [CHANGELOG.md](CHANGELOG.md), docs and tests with each change.
+
+## Review expectations
+
+- Keep documentation links resolvable from the repository tree.
+- Preserve existing scientific results and release artifacts unless the change explicitly updates and re-verifies them.
+- Do not commit generated caches, build output, secrets or private data.
+- Cite and license contributions consistently with [CITATION.cff](CITATION.cff) and [LICENSE](LICENSE).

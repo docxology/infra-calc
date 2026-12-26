@@ -22,6 +22,6 @@ worked example.
 
 [License](LICENSE) · [Citation](CITATION.cff)
 
-## Tests
+## Testing
 
-Run the offline test suite for this repository (see [docs/verification.md](docs/verification.md)).
+Run the test suite with the commands recorded in [docs/verification.md](docs/verification.md).
