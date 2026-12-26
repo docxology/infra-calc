@@ -1,0 +1,15 @@
+{
+  "@context": "https://schema.org/",
+  "@type": "SoftwareSourceCode",
+  "author": {
+    "@id": "https://orcid.org/0000-0001-6232-9096",
+    "@type": "Person",
+    "name": "Daniel Ari Friedman"
+  },
+  "codeRepository": "https://github.com/docxology/infra-calc",
+  "datePublished": "2026-12-25",
+  "description": "Economics calculator for self-hosted LLM serving scenarios.",
+  "license": "MIT",
+  "name": "Infra-Calc",
+  "version": "0.1.0"
+}
