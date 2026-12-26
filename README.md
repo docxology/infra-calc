@@ -21,3 +21,7 @@ worked example.
 [Documentation](docs/README.md) · [Model and assumptions](docs/model.md) · [Software manuscript](docs/manuscript/README.md)
 
 [License](LICENSE) · [Citation](CITATION.cff)
+
+## Testing
+
+Run the test suite with the commands recorded in [docs/verification.md](docs/verification.md).

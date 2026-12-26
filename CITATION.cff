@@ -9,3 +9,5 @@ authors:
 repository-code: "https://github.com/docxology/infra-calc"
 abstract: "ROI calculator for self-hosted LLM inference — models whether serving a 70B model on local GPUs pays off at a given per-minute rate, factoring VRAM, concurrent threads, utilization, hardware cost, and electricity. HTML/JS front end plus Python (NumPy, Matplotlib) break-even heatmaps."
 license: MIT
+version: "0.1.0"
+date-released: "2026-12-25"
