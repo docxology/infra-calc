@@ -4,7 +4,7 @@
 
 1. Read the repository [AGENTS.md](AGENTS.md) and [README.md](README.md).
 2. Use the locked development environment documented there.
-3. Run the verification commands in [docs/verification.md](docs/verification.md): `python -m unittest discover -s tests -v && node --test tests/test_browser_roi.mjs`.
+3. Run `./run.sh` for both test suites. See [the verification record](docs/verification.md).
 4. Update [CHANGELOG.md](CHANGELOG.md), docs and tests with each change.
 
 ## Review expectations
