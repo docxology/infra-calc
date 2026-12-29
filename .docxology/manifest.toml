@@ -3,6 +3,5 @@ repo_id = "infra-calc"
 repo_name = "infra-calc"
 owner = ""
 orcid = ""
-hum_lab_project = ""
 tags = []
 license_note = ""
