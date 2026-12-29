@@ -1,13 +1,15 @@
 # Getting started
 
-Model the economics of serving an LLM locally. Infra-Calc estimates revenue, hardware depreciation, electricity and maintenance from configurable operating assumptions. Its browser calculator compares scenarios, and the Python driver generates price frontiers, heatmaps and GPU co
+Infra-Calc compares the cost and revenue of serving an LLM locally. Use the
+[setup guide](../getting-started.md) to generate charts or open the calculator.
 
 ## Run the local checks
 
-```bash
-python -m pytest -q
+With uv and Node.js installed, run both test suites from the repository root.
+
+```sh
+./run.sh
 ```
 
-Inspect [../verification.md](../verification.md) for what each check proves and
-[../repository-standard.md](../repository-standard.md) for the repository
-contract.
+See the [testing guide](testing.md) for what each suite covers and the
+[repository standard](../repository-standard.md) for the project layout.

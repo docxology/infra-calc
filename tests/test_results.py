@@ -199,8 +199,30 @@ class QuickstartTests(unittest.TestCase):
         )
         self.assertGreater(capacity, 0)
 
+    def test_verification_links_resolve_to_project_files(self):
+        guide = Path("docs/verification.md")
+        links = re.findall(r"\]\(([^)#]+)\)", guide.read_text(encoding="utf-8"))
+        self.assertIn("../pyproject.toml", links)
+        for target in links:
+            with self.subTest(target=target):
+                self.assertTrue((guide.parent / target).is_file())
+
 
 class WorkflowPolicyTests(unittest.TestCase):
+    def test_launcher_and_verification_use_both_ci_suites(self):
+        workflow = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
+        launcher = Path("run.sh").read_text(encoding="utf-8").splitlines()
+        guide = Path("docs/verification.md").read_text(encoding="utf-8").splitlines()
+        for command in (
+            "uv run --locked python -m unittest discover -s tests -v",
+            "node --test tests/test_browser_roi.mjs",
+        ):
+            with self.subTest(command=command):
+                self.assertIn("run: " + command, workflow)
+                self.assertIn(command, launcher)
+                self.assertIn(command, guide)
+
+
     def test_workflow_pins_actions_and_limits_permissions(self):
         workflow = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
         self.assertIn("permissions:\n  contents: read", workflow)

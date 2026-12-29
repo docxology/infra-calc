@@ -10,10 +10,17 @@ All notable changes to this project are documented here.
 
 - Adopt calendar versions for development and preserve earlier release identifiers.
 
+### Fixed
+
+- Run the locked Python and browser suites from `./run.sh` and the testing
+  guides ([#42](https://github.com/docxology/infra-calc/issues/42)).
+- Link to the actual project metadata in the verification guide
+  ([#43](https://github.com/docxology/infra-calc/issues/43)).
+
 ### Verification
 
-- `python -m unittest discover -s tests -v` passed all 16 Python tests.
-- `node --test tests/test_browser_roi.mjs` passed all 8 browser-model tests.
+- `uv run --locked python -m unittest discover -s tests -v` passed 18 Python tests.
+- `node --test tests/test_browser_roi.mjs` passed 8 browser-model tests.
 
 ## [0.1.0] - 2026-12-25
 
