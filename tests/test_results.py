@@ -203,6 +203,8 @@ class QuickstartTests(unittest.TestCase):
         guide = Path("docs/verification.md")
         links = re.findall(r"\]\(([^)#]+)\)", guide.read_text(encoding="utf-8"))
         self.assertIn("../pyproject.toml", links)
+        self.assertIn("../.docxology/manifest.toml", links)
+        self.assertIn("../.docxology/.sidecar-lock.toml", links)
         for target in links:
             with self.subTest(target=target):
                 self.assertTrue((guide.parent / target).is_file())

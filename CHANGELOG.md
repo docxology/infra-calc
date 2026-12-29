@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+- Added a public project identifier and an empty Sidecar lock. The verification tests check both metadata links.
+- Both the Python and Node.js suites passed with `./run.sh`.
+
 ## [2026.12.29] (planned)
 
 ### Changed
