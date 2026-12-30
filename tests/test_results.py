@@ -1,5 +1,6 @@
 import json
 import re
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -188,6 +189,22 @@ class GeneratedInterfaceTests(unittest.TestCase):
 
 
 class QuickstartTests(unittest.TestCase):
+    def test_public_manifest_contains_only_project_metadata(self):
+        with Path(".docxology/manifest.toml").open("rb") as stream:
+            manifest = tomllib.load(stream)
+        self.assertEqual(
+            manifest,
+            {
+                "schema_version": 1,
+                "repo_id": "infra-calc",
+                "repo_name": "infra-calc",
+                "owner": "",
+                "orcid": "",
+                "tags": [],
+                "license_note": "",
+            },
+        )
+
     def test_readme_quickstart_selects_a_feasible_gpu(self):
         readme = Path("README.md").read_text(encoding="utf-8")
         match = re.search(r"uv run --locked python run\.py(?: --gpu (\d+))?", readme)

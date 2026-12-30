@@ -24,3 +24,6 @@ The [manifest](../.docxology/manifest.toml) identifies `infra-calc` by its
 public repository name. The [installation lock](../.docxology/.sidecar-lock.toml)
 has no recipients or sealed files. Neither file changes calculator inputs.
 The Python suite checks that both links resolve to files in the checkout.
+
+The metadata test also reads the seven manifest fields and verifies the public
+repository identifier, empty attribution and empty tags.
