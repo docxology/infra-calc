@@ -15,6 +15,7 @@ All notable changes to this project are documented here.
 ### Fixed
 
 - Reject stale manuscript renders when the configuration or bibliography changes.
+- Report malformed render manifests and missing source or output digest maps.
 
 ## [2026.12.29] (planned)
 
