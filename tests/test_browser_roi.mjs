@@ -156,6 +156,31 @@ test('heatmap radius callbacks work when called with a context and no receiver',
     assert.equal(pointHoverRadius(context), pointRadius(context) * 1.2);
 });
 
+test('heatmap uses valid break-even colors when all profits are zero', (t) => {
+    globalThis.document = { getElementById: () => ({ getContext: () => ({}) }) };
+    globalThis.Chart = class {
+        constructor(_context, config) {
+            this.config = config;
+        }
+    };
+    t.after(() => {
+        delete globalThis.document;
+        delete globalThis.Chart;
+    });
+
+    const breakEven = { ...scenario, chargePerMinute: 0, maintenanceCost: 0 };
+    const grid = generateHeatmapData(breakEven, 'utilization', 'threads');
+    assert.ok(grid.data.length > 0);
+    const heatmap = createHeatmap('break-even-heatmap', grid);
+    for (const dataset of heatmap.config.data.datasets) {
+        dataset.data.forEach((point, dataIndex) => {
+            assert.equal(point.profit, 0);
+            const color = dataset.pointBackgroundColor({ dataset, dataIndex });
+            assert.equal(color, 'rgba(100, 200, 100, 0.8)');
+        });
+    }
+});
+
 test('form calculations preserve the last valid result and read scientific notation', async (t) => {
     const inputs = {
         'charge-per-minute': 0.02,
