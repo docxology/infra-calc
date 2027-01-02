@@ -229,7 +229,7 @@ function getHeatmapColor(profit, minProfit, maxProfit) {
         return `rgba(${red}, ${green}, ${blue}, 0.8)`;
     } else {
         // Range from light green to dark green for profits
-        const intensity = Math.min(1, profit / maxProfit);
+        const intensity = maxProfit === 0 ? 0 : Math.min(1, profit / maxProfit);
         const red = 100 - (intensity * 100);
         const green = 200;
         const blue = 100 - (intensity * 70);
