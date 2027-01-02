@@ -30,20 +30,17 @@ export function initRoiCalculator(getBaseParams) {
         return;
     }
     
-    // Set initial values
+    // A user may be editing the form while the dashboard initializes.
     const baseParams = getBaseParams();
-    if (!baseParams) return;
-    utilizationSlider.value = baseParams.dailyUtilization;
-    priceSlider.value = baseParams.chargePerMinute;
-    threadsSlider.value = baseParams.concurrentThreads;
-    
-    // Update displays
-    utilizationValueDisplay.textContent = utilizationSlider.value;
-    priceValueDisplay.textContent = priceSlider.value;
-    threadsValueDisplay.textContent = threadsSlider.value;
-    
-    // Calculate and update ROI
-    updateRoiDisplay(baseParams);
+    if (baseParams) {
+        utilizationSlider.value = baseParams.dailyUtilization;
+        priceSlider.value = baseParams.chargePerMinute;
+        threadsSlider.value = baseParams.concurrentThreads;
+        utilizationValueDisplay.textContent = utilizationSlider.value;
+        priceValueDisplay.textContent = priceSlider.value;
+        threadsValueDisplay.textContent = threadsSlider.value;
+        updateRoiDisplay(baseParams);
+    }
     
     // Add event listeners
     utilizationSlider.addEventListener('input', () => {

@@ -186,6 +186,7 @@ test('form calculations preserve the last valid result and read scientific notat
                 style: {},
                 classList: { add() {}, remove() {} },
                 getContext: () => ({}),
+                addEventListener(name, listener) { this[name] = listener; },
                 setAttribute(name, attributeValue) { this[name] = attributeValue; }
             });
         }
@@ -218,6 +219,12 @@ test('form calculations preserve the last valid result and read scientific notat
     assert.equal(revenue.textContent, '$3456.00');
     assert.match(status.textContent, /Enter a number/);
 
+    const { initRoiCalculator } = await import('../js/roi-calculator.js');
+    let roiBaseParams = null;
+    initRoiCalculator(() => roiBaseParams);
+    const roiSlider = getElementById('roi-utilization');
+    assert.equal(typeof roiSlider.input, 'function');
+
     Object.assign(utilization, { value: '24', valueAsNumber: 24 });
     Object.assign(threads, { value: '1.5', valueAsNumber: 1.5 });
     calculateAndDisplayResults();
@@ -229,4 +236,12 @@ test('form calculations preserve the last valid result and read scientific notat
     assert.equal(revenue.textContent, '$86400.00');
     assert.equal(threads['aria-invalid'], 'false');
     assert.equal(status.textContent, '');
+
+    roiBaseParams = { ...scenario, gpuCost: 1200 };
+    const roiValue = getElementById('roi-value');
+    roiValue.textContent = 'pending';
+    roiSlider.value = '4';
+    roiSlider.input();
+    assert.equal(getElementById('roi-utilization-value').textContent, '4');
+    assert.ok(Number.isFinite(Number(roiValue.textContent)));
 });
