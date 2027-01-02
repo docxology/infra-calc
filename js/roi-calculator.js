@@ -30,19 +30,17 @@ export function initRoiCalculator(getBaseParams) {
         return;
     }
     
-    // Set initial values
+    // A user may be editing the form while the dashboard initializes.
     const baseParams = getBaseParams();
-    utilizationSlider.value = baseParams.dailyUtilization;
-    priceSlider.value = baseParams.chargePerMinute;
-    threadsSlider.value = baseParams.concurrentThreads;
-    
-    // Update displays
-    utilizationValueDisplay.textContent = utilizationSlider.value;
-    priceValueDisplay.textContent = priceSlider.value;
-    threadsValueDisplay.textContent = threadsSlider.value;
-    
-    // Calculate and update ROI
-    updateRoiDisplay(baseParams);
+    if (baseParams) {
+        utilizationSlider.value = baseParams.dailyUtilization;
+        priceSlider.value = baseParams.chargePerMinute;
+        threadsSlider.value = baseParams.concurrentThreads;
+        utilizationValueDisplay.textContent = utilizationSlider.value;
+        priceValueDisplay.textContent = priceSlider.value;
+        threadsValueDisplay.textContent = threadsSlider.value;
+        updateRoiDisplay(baseParams);
+    }
     
     // Add event listeners
     utilizationSlider.addEventListener('input', () => {
@@ -66,6 +64,8 @@ export function initRoiCalculator(getBaseParams) {
  * @param {Object} baseParams - Base parameters for calculations
  */
 export function updateRoiDisplay(baseParams) {
+    if (!baseParams) return;
+
     const utilizationSlider = document.getElementById('roi-utilization');
     const priceSlider = document.getElementById('roi-price');
     const threadsSlider = document.getElementById('roi-threads');
