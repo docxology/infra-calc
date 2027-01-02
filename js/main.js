@@ -29,46 +29,59 @@ const defaultValues = {
     maintenanceCost: 50
 };
 
-/**
- * Get all input values from the form
- * @returns {Object} Input values
- */
+const inputIds = {
+    chargePerMinute: 'charge-per-minute',
+    dailyUtilization: 'utilization-rate',
+    concurrentThreads: 'concurrent-threads',
+    llmSize: 'llm-size',
+    vramRequired: 'vram-required',
+    gpuCost: 'gpu-cost',
+    cpuCost: 'cpu-cost',
+    ramCost: 'ram-cost',
+    otherHardwareCost: 'other-hardware',
+    hardwareLifespan: 'hardware-lifespan',
+    electricityCost: 'electricity-cost',
+    powerConsumption: 'power-consumption',
+    maintenanceCost: 'maintenance-cost'
+};
+const wholeNumberInputs = new Set(['concurrentThreads', 'llmSize', 'vramRequired']);
+
+/** Read the form, or return null while any field needs attention. */
 function getInputValues() {
-    return {
-        chargePerMinute: parseFloat(document.getElementById('charge-per-minute').value),
-        dailyUtilization: parseFloat(document.getElementById('utilization-rate').value),
-        concurrentThreads: parseInt(document.getElementById('concurrent-threads').value),
-        llmSize: parseInt(document.getElementById('llm-size').value),
-        vramRequired: parseInt(document.getElementById('vram-required').value),
-        gpuCost: parseFloat(document.getElementById('gpu-cost').value),
-        cpuCost: parseFloat(document.getElementById('cpu-cost').value),
-        ramCost: parseFloat(document.getElementById('ram-cost').value),
-        otherHardwareCost: parseFloat(document.getElementById('other-hardware').value),
-        hardwareLifespan: parseFloat(document.getElementById('hardware-lifespan').value),
-        electricityCost: parseFloat(document.getElementById('electricity-cost').value),
-        powerConsumption: parseFloat(document.getElementById('power-consumption').value),
-        maintenanceCost: parseFloat(document.getElementById('maintenance-cost').value)
-    };
+    const values = {};
+    let firstError = '';
+    for (const [name, id] of Object.entries(inputIds)) {
+        const input = document.getElementById(id);
+        const value = input.valueAsNumber;
+        let error = '';
+        if (!Number.isFinite(value)) {
+            error = 'Enter a number.';
+        } else if (input.validity.rangeUnderflow || input.validity.rangeOverflow) {
+            error = input.validationMessage;
+        } else if (wholeNumberInputs.has(name) && !Number.isSafeInteger(value)) {
+            error = 'Enter a whole number.';
+        }
+
+        input.setAttribute('aria-invalid', String(Boolean(error)));
+        if (error && !firstError) {
+            const label = input.labels[0].textContent.trim();
+            firstError = `${label} ${error} Results show the last valid values.`;
+        }
+        values[name] = value;
+    }
+
+    const status = document.getElementById('input-validation-status');
+    if (status.textContent !== firstError) {
+        status.textContent = firstError;
+    }
+    return firstError ? null : values;
 }
 
-/**
- * Set all form input values
- * @param {Object} values - Values to set
- */
+/** Apply defaults or update only the fields supplied by a preset. */
 function setInputValues(values) {
-    document.getElementById('charge-per-minute').value = values.chargePerMinute;
-    document.getElementById('utilization-rate').value = values.dailyUtilization;
-    document.getElementById('concurrent-threads').value = values.concurrentThreads;
-    document.getElementById('llm-size').value = values.llmSize;
-    document.getElementById('vram-required').value = values.vramRequired;
-    document.getElementById('gpu-cost').value = values.gpuCost;
-    document.getElementById('cpu-cost').value = values.cpuCost;
-    document.getElementById('ram-cost').value = values.ramCost;
-    document.getElementById('other-hardware').value = values.otherHardwareCost;
-    document.getElementById('hardware-lifespan').value = values.hardwareLifespan;
-    document.getElementById('electricity-cost').value = values.electricityCost;
-    document.getElementById('power-consumption').value = values.powerConsumption;
-    document.getElementById('maintenance-cost').value = values.maintenanceCost;
+    for (const [name, value] of Object.entries(values)) {
+        document.getElementById(inputIds[name]).value = value;
+    }
 }
 
 /**
@@ -76,7 +89,8 @@ function setInputValues(values) {
  */
 function calculateAndDisplayResults() {
     const inputValues = getInputValues();
-    
+    if (!inputValues) return;
+
     // Calculate results
     const results = calculateAll(inputValues);
     
@@ -102,12 +116,8 @@ function applyHardwareConfig(configKey) {
         return;
     }
     
-    // Get current input values
-    const currentValues = getInputValues();
-    
-    // Apply configuration to relevant inputs
+    // Update only the fields owned by the preset.
     const updatedValues = {
-        ...currentValues,
         gpuCost: config.hardwareCosts.gpu,
         cpuCost: config.hardwareCosts.cpu,
         ramCost: config.hardwareCosts.ram,
@@ -138,7 +148,8 @@ function resetToDefaults() {
 function generateAndDisplayHeatmap() {
     // Get current input values as base parameters
     const baseParams = getInputValues();
-    
+    if (!baseParams) return;
+
     // Get selected axes
     const xAxis = document.getElementById('heatmap-x-axis').value;
     const yAxis = document.getElementById('heatmap-y-axis').value;

@@ -32,6 +32,7 @@ export function initRoiCalculator(getBaseParams) {
     
     // Set initial values
     const baseParams = getBaseParams();
+    if (!baseParams) return;
     utilizationSlider.value = baseParams.dailyUtilization;
     priceSlider.value = baseParams.chargePerMinute;
     threadsSlider.value = baseParams.concurrentThreads;
@@ -66,6 +67,8 @@ export function initRoiCalculator(getBaseParams) {
  * @param {Object} baseParams - Base parameters for calculations
  */
 export function updateRoiDisplay(baseParams) {
+    if (!baseParams) return;
+
     const utilizationSlider = document.getElementById('roi-utilization');
     const priceSlider = document.getElementById('roi-price');
     const threadsSlider = document.getElementById('roi-threads');

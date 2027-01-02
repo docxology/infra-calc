@@ -155,3 +155,78 @@ test('heatmap radius callbacks work when called with a context and no receiver',
     const context = { chart: { height: 240 } };
     assert.equal(pointHoverRadius(context), pointRadius(context) * 1.2);
 });
+
+test('form calculations preserve the last valid result and read scientific notation', async (t) => {
+    const inputs = {
+        'charge-per-minute': 0.02,
+        'utilization-rate': 24,
+        'concurrent-threads': 4,
+        'llm-size': 70,
+        'vram-required': 40,
+        'gpu-cost': 3000,
+        'cpu-cost': 500,
+        'ram-cost': 300,
+        'other-hardware': 700,
+        'hardware-lifespan': 3,
+        'electricity-cost': 0.15,
+        'power-consumption': 800,
+        'maintenance-cost': 50
+    };
+    const elements = new Map();
+    function getElementById(id) {
+        if (!elements.has(id)) {
+            const value = inputs[id];
+            elements.set(id, {
+                value: String(value ?? 1),
+                valueAsNumber: value,
+                validity: {},
+                labels: [{ textContent: id }],
+                validationMessage: 'Use the allowed range.',
+                textContent: '',
+                style: {},
+                classList: { add() {}, remove() {} },
+                getContext: () => ({}),
+                setAttribute(name, attributeValue) { this[name] = attributeValue; }
+            });
+        }
+        return elements.get(id);
+    }
+    globalThis.document = { readyState: 'loading', addEventListener() {}, getElementById };
+    globalThis.Chart = class { destroy() {} };
+    t.after(() => {
+        delete globalThis.document;
+        delete globalThis.Chart;
+    });
+
+    const { calculateAndDisplayResults } = await import('../js/main.js');
+    const revenue = getElementById('monthly-revenue');
+    const status = getElementById('input-validation-status');
+    const utilization = getElementById('utilization-rate');
+    const threads = getElementById('concurrent-threads');
+    calculateAndDisplayResults();
+    assert.equal(revenue.textContent, '$3456.00');
+    assert.equal(status.textContent, '');
+
+    Object.assign(utilization, { value: '30', valueAsNumber: 30, validity: { rangeOverflow: true } });
+    calculateAndDisplayResults();
+    assert.equal(revenue.textContent, '$3456.00');
+    assert.equal(utilization['aria-invalid'], 'true');
+    assert.match(status.textContent, /utilization-rate.*allowed range/);
+
+    Object.assign(utilization, { value: '', valueAsNumber: NaN, validity: {} });
+    calculateAndDisplayResults();
+    assert.equal(revenue.textContent, '$3456.00');
+    assert.match(status.textContent, /Enter a number/);
+
+    Object.assign(utilization, { value: '24', valueAsNumber: 24 });
+    Object.assign(threads, { value: '1.5', valueAsNumber: 1.5 });
+    calculateAndDisplayResults();
+    assert.equal(revenue.textContent, '$3456.00');
+    assert.match(status.textContent, /concurrent-threads.*whole number/);
+
+    Object.assign(threads, { value: '1e2', valueAsNumber: 100 });
+    calculateAndDisplayResults();
+    assert.equal(revenue.textContent, '$86400.00');
+    assert.equal(threads['aria-invalid'], 'false');
+    assert.equal(status.textContent, '');
+});
